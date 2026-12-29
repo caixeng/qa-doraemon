@@ -19,6 +19,7 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../stores/authStore';
 import { useTheme } from '../context/ThemeContext';
 import { cn } from '../lib/utils';
+import { Modal, Button } from '../components/ui';
 import schoolLogo from '../assets/logo.jpg';
 
 export function Login() {
@@ -31,6 +32,7 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,16 +150,16 @@ export function Login() {
         <div className="relative z-10 flex items-center gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-outline-variant bg-surface p-1.5 shadow-xs">
             {!logoError ? (
-              <img src={schoolLogo} alt="Logo" onError={() => setLogoError(true)} className="h-full w-full object-contain rounded-lg" />
+              <img src={schoolLogo} alt="Logo Trường Mầm Non Doraemon" width={40} height={40} onError={() => setLogoError(true)} className="h-full w-full object-contain rounded-lg" />
             ) : (
-              <GraduationCap className="w-6 h-6 text-primary" />
+              <GraduationCap className="w-6 h-6 text-primary" aria-hidden="true" />
             )}
           </div>
           <div>
             <div className="font-black tracking-widest text-[16px] uppercase text-on-surface leading-tight">
               Doraemon<span className="text-primary"> Kids</span>
             </div>
-            <div className="text-[10px] text-on-surface-variant font-bold tracking-wider uppercase mt-0.5">
+            <div className="text-xs text-on-surface-variant font-bold tracking-wider uppercase mt-0.5">
               Hệ thống Quản lý Trường Mầm non
             </div>
           </div>
@@ -224,7 +226,7 @@ export function Login() {
         </div>
 
         {/* Footer Info */}
-        <div className="relative z-10 flex items-center gap-4 text-[11px] font-semibold text-on-surface-variant/80 tracking-wider uppercase">
+        <div className="relative z-10 flex items-center gap-4 text-xs font-semibold text-on-surface-variant/80 tracking-wider uppercase">
           <span>Trường Mầm Non Doraemon</span>
           <span className="w-1 h-1 rounded-full bg-outline-variant"></span>
           <span>Hà Tĩnh</span>
@@ -237,21 +239,21 @@ export function Login() {
           
           {/* Logo & Headers */}
           <div className="flex flex-col items-center text-center mb-7 w-full">
-            <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl border border-outline-variant bg-surface-container-low p-1.5 shadow-sm transition-transform hover:scale-105 duration-500">
+            <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-2xl border border-outline-variant bg-surface-container-low p-1.5 shadow-sm transition-transform hover:scale-105 duration-300">
               {!logoError ? (
-                <img src={schoolLogo} alt="School Logo" className="h-full w-full object-contain rounded-lg" />
+                <img src={schoolLogo} alt="Logo Trường Mầm Non Doraemon" width={84} height={84} className="h-full w-full object-contain rounded-lg" />
               ) : (
-                <GraduationCap className="w-10 h-10 text-primary" />
+                <GraduationCap className="w-10 h-10 text-primary" aria-hidden="true" />
               )}
             </div>
             
-            <h2 className="text-[12px] font-black tracking-[0.18em] uppercase text-on-surface-variant/70 mb-1 flex justify-center w-full">
+            <h2 className="text-xs font-black tracking-[0.18em] uppercase text-on-surface-variant/75 mb-1 flex justify-center w-full">
               Hà Tĩnh
             </h2>
             <h3 className="text-[20px] sm:text-[22px] font-bold italic tracking-wider uppercase leading-snug flex justify-center w-full text-primary font-playfair">
               Trường Mầm Non Doraemon
             </h3>
-            <p className="mt-1 text-[11px] font-bold text-on-surface-variant/70 tracking-[0.15em] uppercase flex justify-center w-full">
+            <p className="mt-1 text-xs font-bold text-on-surface-variant/75 tracking-[0.12em] uppercase flex justify-center w-full">
               Hệ thống Quản lý tổng thể trường học
             </p>
           </div>
@@ -273,11 +275,11 @@ export function Login() {
 
             {/* Username Input */}
             <div className="space-y-1.5">
-              <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+              <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                 Tên đăng nhập hoặc Email
               </label>
               <div className="relative flex items-center">
-                <User size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 pointer-events-none z-10" />
+                <User size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 pointer-events-none z-10" aria-hidden="true" />
                 <input
                   id="email"
                   type="text"
@@ -286,7 +288,7 @@ export function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Admin, số điện thoại hoặc email"
-                  className="w-full rounded-xl border border-outline-variant bg-surface-container-low/60 pl-10 pr-3.5 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/50 font-semibold focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
+                  className="w-full rounded-xl border border-outline-variant bg-surface-container-low/60 pl-10 pr-3.5 py-3 text-base md:text-sm text-on-surface placeholder:text-on-surface-variant/50 font-semibold focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15 transition-colors"
                   disabled={isSubmitting}
                 />
               </div>
@@ -294,11 +296,11 @@ export function Login() {
 
             {/* Password Input */}
             <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+              <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                 Mật khẩu
               </label>
               <div className="relative flex items-center">
-                <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 pointer-events-none z-10" />
+                <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 pointer-events-none z-10" aria-hidden="true" />
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -306,35 +308,26 @@ export function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-outline-variant bg-surface-container-low/60 pl-10 pr-10 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/50 font-semibold focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
+                  className="w-full rounded-xl border border-outline-variant bg-surface-container-low/60 pl-10 pr-11 py-3 text-base md:text-sm text-on-surface placeholder:text-on-surface-variant/50 font-semibold focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15 transition-colors"
                   disabled={isSubmitting}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 hover:text-on-surface transition-colors cursor-pointer z-10"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center rounded-lg text-on-surface-variant/70 hover:text-on-surface transition-colors cursor-pointer z-10"
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
             </div>
 
-            {/* Ghi nhớ & Quên mật khẩu */}
-            <div className="flex justify-between items-center pt-1 pb-2">
-              <label className="flex items-center gap-2 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary/10 bg-surface-container-low"
-                />
-                <span className="text-xs text-on-surface-variant group-hover:text-on-surface transition-colors font-medium">
-                  Ghi nhớ đăng nhập
-                </span>
-              </label>
-              
+            {/* Quên mật khẩu */}
+            <div className="flex justify-end items-center pt-1 pb-2">
               <button
                 type="button"
-                className="text-xs font-bold text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                onClick={() => setIsForgotOpen(true)}
+                className="text-xs font-bold text-primary hover:text-primary/80 transition-colors cursor-pointer py-1 px-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 Quên mật khẩu?
               </button>
@@ -358,11 +351,46 @@ export function Login() {
           </form>
 
           {/* Slogan */}
-          <div className="mt-14 text-center text-[11px] text-on-surface-variant/70 font-bold tracking-widest uppercase">
+          <div className="mt-12 text-center text-xs text-on-surface-variant/75 font-bold tracking-widest uppercase">
             AN TOÀN — YÊU THƯƠNG — TÔN TRỌNG
           </div>
         </div>
       </div>
+
+      {/* Modal hướng dẫn cấp lại mật khẩu */}
+      <Modal
+        open={isForgotOpen}
+        onClose={() => setIsForgotOpen(false)}
+        title="Hướng dẫn cấp lại mật khẩu"
+        size="sm"
+        footer={
+          <Button type="button" onClick={() => setIsForgotOpen(false)}>
+            Đã hiểu
+          </Button>
+        }
+      >
+        <div className="space-y-3 text-sm text-on-surface-variant leading-relaxed pb-2">
+          <p>
+            Để bảo đảm an toàn dữ liệu học sinh và tài chính, hệ thống không tự động gửi mật khẩu qua liên kết công khai.
+          </p>
+          <div className="rounded-xl bg-surface-container-low border border-outline-variant/40 p-3.5 space-y-1.5 text-on-surface">
+            <p className="font-bold text-xs uppercase tracking-wider text-primary">
+              Quy trình cấp lại mật khẩu
+            </p>
+            <ul className="list-disc pl-4 space-y-1 text-xs text-on-surface-variant">
+              <li>
+                <strong>Giáo viên / Nhân viên:</strong> Liên hệ Ban Giám hiệu hoặc bộ phận Văn phòng Trường Mầm Non Doraemon (Hà Tĩnh) để được cấp mật khẩu tạm.
+              </li>
+              <li>
+                <strong>Phụ huynh:</strong> Nhắn Giáo viên chủ nhiệm của bé để xác minh số điện thoại và nhận lại thông tin đăng nhập.
+              </li>
+              <li>
+                Sau khi đăng nhập bằng mật khẩu tạm, hệ thống sẽ yêu cầu bạn đặt lại mật khẩu riêng.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

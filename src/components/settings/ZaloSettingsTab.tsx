@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MessageSquare, Save } from 'lucide-react';
+import { MessageSquare, Save, Eye, EyeOff } from 'lucide-react';
 import { api } from '../../lib/api';
 import { toast } from '../../stores/toastStore';
 import { useQueryClient } from '@tanstack/react-query';
@@ -30,6 +30,8 @@ export const ZaloSettingsTab: React.FC<ZaloSettingsTabProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
+  const [showAccessToken, setShowAccessToken] = useState(false);
+  const [showRefreshToken, setShowRefreshToken] = useState(false);
 
   const {
     register,
@@ -100,15 +102,39 @@ export const ZaloSettingsTab: React.FC<ZaloSettingsTabProps> = ({
 
           <Input
             label="Access Token"
+            type={showAccessToken ? 'text' : 'password'}
             placeholder="Zalo API Access Token..."
+            autoComplete="off"
             error={errors.zalo_access_token?.message}
+            rightIcon={
+              <button
+                type="button"
+                onClick={() => setShowAccessToken((prev) => !prev)}
+                aria-label={showAccessToken ? 'Ẩn Access Token' : 'Hiện Access Token'}
+                className="text-on-surface-variant hover:text-on-surface cursor-pointer"
+              >
+                {showAccessToken ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+              </button>
+            }
             {...register('zalo_access_token')}
           />
 
           <Input
             label="Refresh Token"
+            type={showRefreshToken ? 'text' : 'password'}
             placeholder="Zalo API Refresh Token..."
+            autoComplete="off"
             error={errors.zalo_refresh_token?.message}
+            rightIcon={
+              <button
+                type="button"
+                onClick={() => setShowRefreshToken((prev) => !prev)}
+                aria-label={showRefreshToken ? 'Ẩn Refresh Token' : 'Hiện Refresh Token'}
+                className="text-on-surface-variant hover:text-on-surface cursor-pointer"
+              >
+                {showRefreshToken ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+              </button>
+            }
             {...register('zalo_refresh_token')}
           />
 

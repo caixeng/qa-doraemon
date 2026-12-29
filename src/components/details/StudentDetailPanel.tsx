@@ -21,6 +21,7 @@ import { StudentForm } from '../forms/StudentForm';
 import { Button, ConfirmDialog } from '../ui';
 import { toast } from '../../stores/toastStore';
 import { cn } from '../../lib/utils';
+import { useAuthStore } from '../../stores/authStore';
 
 interface StudentDetailPanelProps {
   studentId: string;
@@ -35,6 +36,8 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const { openPanel, closePanel } = useSlidePanel();
+  const user = useAuthStore((s) => s.user);
+  const canManage = user?.role === 'admin' || user?.role === 'teacher';
   const [activeTab, setActiveTab] = useState<'profile' | 'health' | 'finance'>('profile');
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -337,26 +340,28 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
         </div>
         
         {/* Actions */}
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handleEdit}
-            className="h-10 w-10 md:h-9 md:w-9 border border-outline-variant/60 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            title="Chỉnh sửa hồ sơ"
-            aria-label="Chỉnh sửa hồ sơ"
-          >
-            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsDeleteDialogOpen(true)}
-            className="h-10 w-10 md:h-9 md:w-9 border border-rose-200 rounded-xl flex items-center justify-center text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            title="Xóa học sinh"
-            aria-label="Xóa học sinh"
-          >
-            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
+        {canManage && (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleEdit}
+              className="h-10 w-10 md:h-9 md:w-9 border border-outline-variant/60 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              title="Chỉnh sửa hồ sơ"
+              aria-label="Chỉnh sửa hồ sơ"
+            >
+              <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsDeleteDialogOpen(true)}
+              className="h-10 w-10 md:h-9 md:w-9 border border-rose-200 rounded-xl flex items-center justify-center text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              title="Xóa học sinh"
+              aria-label="Xóa học sinh"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ═══ TABS ═══ */}
@@ -503,7 +508,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
 
         {/* ── HEALTH TAB ── */}
         {activeTab === 'health' && (
-          <div className="space-y-6 animate-fade-in bg-white dark:bg-surface-container-low p-5 rounded-2xl border border-outline-variant/40 dark:border-outline-variant/20 shadow-xs">
+          <div className="space-y-6 animate-fade-in bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
             <div>
               <h4 className="text-[13px] font-extrabold text-red-600 dark:text-red-400 uppercase tracking-wider border-b border-red-100 dark:border-red-900/30 pb-2 mb-3.5 flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4" /> Lưu ý sức khỏe đặc biệt
@@ -522,7 +527,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                 </div>
                 <div className="flex flex-col gap-1 text-[13.5px]">
                   <span className="text-on-surface-variant font-bold">Ghi chú y tế:</span>
-                  <span className="font-semibold text-on-surface mt-0.5 leading-relaxed bg-white dark:bg-surface-container border border-outline-variant/30 dark:border-outline-variant/20 p-3 rounded-xl">
+                  <span className="font-semibold text-on-surface mt-0.5 leading-relaxed bg-surface-container-lowest border border-outline-variant/30 p-3 rounded-xl">
                     {student.medical_notes || 'Sức khỏe bình thường, không có bệnh nền hoặc lưu ý đặc biệt.'}
                   </span>
                 </div>
@@ -530,9 +535,9 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
             </div>
             
             <div>
-              <h4 className="text-[13px] font-extrabold text-primary dark:text-blue-400 uppercase tracking-wider border-b border-outline-variant/20 dark:border-outline-variant/10 pb-2 mb-3">Lịch sử tăng trưởng & Phát triển</h4>
-              <p className="text-[13px] text-on-surface-variant font-medium leading-relaxed bg-surface-container-low dark:bg-surface-container p-4 border border-outline-variant/30 dark:border-outline-variant/20 rounded-xl">
-                Thông tin cân nặng, chiều cao và sự tăng trưởng của trẻ được lưu trữ và cập nhật chi tiết trong phân hệ **Sức Khỏe**.
+              <h4 className="text-[13px] font-extrabold text-primary dark:text-blue-400 uppercase tracking-wider border-b border-outline-variant/20 pb-2 mb-3">Lịch sử tăng trưởng & Phát triển</h4>
+              <p className="text-[13px] text-on-surface-variant font-medium leading-relaxed bg-surface-container-low p-4 border border-outline-variant/30 rounded-xl">
+                Thông tin cân nặng, chiều cao và sự tăng trưởng của trẻ được lưu trữ và cập nhật chi tiết trong phân hệ <strong className="text-on-surface">Sức khỏe</strong>.
               </p>
             </div>
           </div>
@@ -540,7 +545,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
 
         {/* ── FINANCE TAB ── */}
         {activeTab === 'finance' && (
-          <div className="space-y-4 animate-fade-in bg-white dark:bg-surface-container-low p-5 rounded-2xl border border-outline-variant/40 dark:border-outline-variant/20 shadow-xs">
+          <div className="space-y-4 animate-fade-in bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
             <h4 className="text-[13px] font-extrabold text-primary dark:text-blue-400 uppercase tracking-wider border-b border-outline-variant/20 dark:border-outline-variant/10 pb-2 mb-3">Học phí & các khoản thu</h4>
             
             {isLoadingFees ? (
@@ -622,7 +627,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                         )}
                       </div>
                       {fee.note && (
-                        <p className="text-[12px] text-on-surface-variant/80 italic mt-1 font-semibold bg-white/70 p-2 rounded border border-outline-variant/15">
+                        <p className="text-[12px] text-on-surface-variant/80 italic mt-1 font-semibold bg-surface/80 p-2 rounded border border-outline-variant/15">
                           Ghi chú: {fee.note}
                         </p>
                       )}

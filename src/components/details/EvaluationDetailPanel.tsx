@@ -47,10 +47,10 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // 1. Fetch student info
+  // 1. Fetch student info (with class name)
   const { data: studentResponse } = useQuery({
     queryKey: ['student-eval-profile', studentId],
-    queryFn: () => api.getById('students', studentId)
+    queryFn: () => api.getById('students', studentId, '*, classes(name)')
   });
   const student = studentResponse?.data as any;
 
@@ -164,7 +164,7 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
     <div className="flex flex-col h-full bg-surface-container-low select-none">
       
       {/* HEADER */}
-      <div className="px-6 py-5 bg-white border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
+      <div className="px-6 py-5 bg-surface border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-primary/10 text-primary rounded-2xl border border-primary/20 flex items-center justify-center shrink-0">
             <Award className="w-6 h-6" />
@@ -192,9 +192,9 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
       {/* CONTENT */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         
-        {/* Radar Chart (Visual Pro Max) */}
+        {/* Radar Chart */}
         {latestEval ? (
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 bg-white border border-outline-variant/40 rounded-3xl p-5 items-center shadow-2xs">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 bg-surface border border-outline-variant/40 rounded-3xl p-5 items-center shadow-2xs">
             <div className="md:col-span-2 h-60 w-full flex flex-col items-center justify-center">
               <h4 className="text-[12px] font-extrabold uppercase tracking-widest text-on-surface-variant mb-2">
                 Mạng nhện năng lực 5 chiều
@@ -202,9 +202,9 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                   <PolarGrid stroke="#e2e8f0" />
-                  <PolarAngleAxis dataKey="subject" stroke="#64748b" fontSize={8} tickLine={false} />
-                  <PolarRadiusAxis angle={30} domain={[0, 5]} tickCount={6} stroke="#cbd5e1" fontSize={8} />
-                  <Radar name={student.full_name} dataKey="A" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.4} />
+                  <PolarAngleAxis dataKey="subject" stroke="#64748b" fontSize={11} tickLine={false} />
+                  <PolarRadiusAxis angle={30} domain={[0, 5]} tickCount={6} stroke="#cbd5e1" fontSize={11} />
+                  <Radar name={student.full_name} dataKey="A" stroke="#0ea5e9" fill="#0ea5e9" fillOpacity={0.35} />
                   <Tooltip />
                 </RadarChart>
               </ResponsiveContainer>
@@ -220,11 +220,11 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
                   { label: 'Tình cảm xã hội', score: latestEval.social_score, note: latestEval.social_note },
                   { label: 'Thẩm mỹ & Năng khiếu', score: latestEval.aesthetic_score, note: latestEval.aesthetic_note },
                 ].map((item, idx) => (
-                  <div key={idx} className="p-2.5 rounded-xl bg-slate-50 border border-outline-variant/10 flex flex-col gap-1 shadow-2xs">
+                  <div key={idx} className="p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/20 flex flex-col gap-1 shadow-2xs">
                     <div className="flex justify-between items-center text-xs font-bold text-on-surface">
                       <span>{item.label}</span>
-                      <span className="text-primary flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 fill-primary text-primary" />
+                      <span className="text-primary font-inter tabular-nums flex items-center gap-1">
+                        <Star className="w-3.5 h-3.5 fill-primary text-primary" aria-hidden="true" />
                         {item.score || 0} / 5
                       </span>
                     </div>
@@ -239,7 +239,7 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
             </div>
           </div>
         ) : (
-          <div className="bg-white border border-outline-variant/40 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-2xs">
+          <div className="bg-surface border border-outline-variant/40 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-2xs">
             <Award className="w-12 h-12 text-on-surface-variant/35 mb-3" />
             <h3 className="text-sm font-bold text-on-surface mb-1">Chưa có biểu đồ năng lực</h3>
             <p className="text-xs text-on-surface-variant max-w-sm">Tạo phiếu đánh giá đầu tiên để có thể quan sát biểu đồ mạng nhện năng lực phát triển của con.</p>
@@ -247,7 +247,7 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
         )}
 
         {/* Lịch sử phiếu đánh giá */}
-        <div className="bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs space-y-4">
+        <div className="bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs space-y-4">
           <h3 className="text-xs font-extrabold text-primary uppercase tracking-wider">Lịch sử phiếu đánh giá định kỳ</h3>
 
           {isLoadingEvals ? (
@@ -265,15 +265,15 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
               {evaluations.map((evalObj: any) => (
                 <div
                   key={evalObj.id}
-                  className="p-4 rounded-xl border border-outline-variant/20 bg-slate-50/50 hover:bg-slate-50 transition-all flex flex-col justify-between gap-3 shadow-2xs"
+                  className="p-4 rounded-xl border border-outline-variant/25 bg-surface-container-low/60 hover:bg-surface-container-low transition-colors flex flex-col justify-between gap-3 shadow-2xs"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2 text-xs">
-                      <Calendar className="w-4 h-4 text-primary" />
+                      <Calendar className="w-4 h-4 text-primary" aria-hidden="true" />
                       <span className="font-bold text-on-surface">
                         Kỳ: {evalObj.period}
                       </span>
-                      <span className="text-on-surface-variant">
+                      <span className="text-on-surface-variant font-inter tabular-nums">
                         ({formatDate(evalObj.evaluation_date)})
                       </span>
                     </div>
@@ -281,25 +281,31 @@ export const EvaluationDetailPanel: React.FC<EvaluationDetailPanelProps> = ({
                     {!readOnly && (
                       <div className="flex items-center gap-1 select-none">
                         <button
+                          type="button"
                           onClick={() => handleEditEval(evalObj)}
-                          className="p-1.5 hover:bg-white rounded-lg text-on-surface-variant hover:text-on-surface transition-all cursor-pointer border border-outline-variant/20"
+                          aria-label="Sửa phiếu đánh giá"
+                          title="Sửa phiếu đánh giá"
+                          className="h-9 w-9 flex items-center justify-center hover:bg-surface rounded-lg text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer border border-outline-variant/30"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => {
                             setSelectedEvaluation(evalObj);
                             setIsDeleteDialogOpen(true);
                           }}
-                          className="p-1.5 hover:bg-red-50 rounded-lg text-on-surface-variant hover:text-red-600 transition-all cursor-pointer border border-red-100"
+                          aria-label="Xóa phiếu đánh giá"
+                          title="Xóa phiếu đánh giá"
+                          className="h-9 w-9 flex items-center justify-center hover:bg-error-container/30 rounded-lg text-on-surface-variant hover:text-error transition-colors cursor-pointer border border-error/20"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     )}
                   </div>
 
-                  <div className="p-3 bg-white border border-outline-variant/20 rounded-xl space-y-1.5 text-xs">
+                  <div className="p-3 bg-surface border border-outline-variant/25 rounded-xl space-y-1.5 text-xs">
                     <h4 className="font-bold text-on-surface flex items-center gap-1">
                       <Bookmark className="w-3.5 h-3.5 text-primary" />
                       Nhận xét tổng quan của GV:

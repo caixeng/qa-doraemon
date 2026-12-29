@@ -14,18 +14,27 @@ import {
   Table,
   type TableColumn,
   ExcelImportModal,
-  MobileFilterToggle,
   Avatar,
   ConfirmDialog,
+  PageHeader,
+  FilterToolbar,
+  Tabs,
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
 } from "../components/ui";
 import { cn } from "../lib/utils";
 import { useStudents, type StudentWithRelations } from "../hooks/useStudents";
-import { MobileCardList, type MobileCardItem } from "../components/mobile/MobileCardList";
+import { MobileCardList } from "../components/mobile/MobileCardList";
+import { useAuthStore } from "../stores/authStore";
 
 import { getVietnameseSortKeys } from "../lib/vietnameseName";
 
 export function Students() {
   const { openPanel } = useSlidePanel();
+  const user = useAuthStore((s) => s.user);
+  const canManage = user?.role === 'admin' || user?.role === 'teacher';
   const {
     search,
     setSearch,
@@ -315,160 +324,146 @@ export function Students() {
   const tableColumns = getTableColumns();
 
   return (
-    <div className="animate-in fade-in duration-300 max-w-[1400px] mx-auto pb-32 md:pb-12 pt-2 md:pt-0">
+    <div className="animate-in fade-in duration-300 max-w-[1400px] mx-auto pb-32 md:pb-12 pt-2 md:pt-0 space-y-4">
       {/* Header section */}
-      <div className="flex justify-between items-center gap-3 mt-2 md:mt-0 mb-4 md:mb-6">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 md:gap-3 flex-wrap">
-            <h2 className="text-[18px] sm:text-[20px] md:text-[24px] font-bold italic font-playfair text-on-surface leading-tight tracking-[-0.02em]">
-              Danh sách học sinh
-            </h2>
-            <span className="text-[11px] md:text-[12px] font-extrabold text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+      <PageHeader
+        title="Danh sách học sinh"
+        subtitle="Quản lý và theo dõi thông tin chi tiết của tất cả học sinh tại trường mầm non."
+        badge={
+          <Badge variant="info">
+            <span className="tabular-nums">
               Tổng số: {isLoading ? '…' : totalCount} học sinh
             </span>
-          </div>
-          <p className="hidden md:block text-[14px] md:text-[16px] text-on-surface-variant mt-1">
-            Quản lý và theo dõi thông tin chi tiết của tất cả học sinh tại trường mầm non.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={handleExportExcel}
-            className="hidden md:inline-flex border border-outline-variant hover:bg-surface-container-high px-3.5 py-2 rounded-xl text-[13px] font-semibold items-center gap-2 transition-all cursor-pointer text-on-surface-variant whitespace-nowrap"
-            title="Xuất Excel"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-            <span>Xuất Excel</span>
-          </button>
-          <button
-            onClick={() => setIsImportOpen(true)}
-            className="hidden md:inline-flex border border-outline-variant hover:bg-surface-container-high px-3.5 py-2 rounded-xl text-[13px] font-semibold items-center gap-2 transition-all cursor-pointer text-on-surface-variant whitespace-nowrap"
-            title="Nhập Excel"
-          >
-            <Plus className="w-4 h-4 text-primary" />
-            <span>Nhập Excel</span>
-          </button>
-          <button
-            onClick={handleCreateStudent}
-            className="bg-primary text-on-primary p-2 md:px-4 md:py-2 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-sm hover:shadow-md cursor-pointer duration-200 shrink-0"
-            title="Thêm học sinh mới"
-          >
-            <Plus className="w-4.5 h-4.5 md:w-4 md:h-4" />
-            <span className="hidden md:inline">Thêm học sinh mới</span>
-          </button>
-        </div>
-      </div>
+          </Badge>
+        }
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportExcel}
+              leftIcon={<FileSpreadsheet className="w-4 h-4 text-emerald-600" />}
+              className="hidden md:inline-flex"
+            >
+              Xuất Excel
+            </Button>
+            {canManage && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsImportOpen(true)}
+                  leftIcon={<Plus className="w-4 h-4 text-primary" />}
+                  className="hidden md:inline-flex"
+                >
+                  Nhập Excel
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleCreateStudent}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  <span className="hidden sm:inline">Thêm học sinh mới</span>
+                  <span className="sm:hidden">Thêm mới</span>
+                </Button>
+              </>
+            )}
+          </>
+        }
+      />
 
       {/* Navigation Tabs for Categories */}
-      <div className="flex border-b border-outline-variant/30 overflow-x-auto gap-1 scrollbar-none mb-2 bg-surface-container-lowest p-1 rounded-xl">
-        {[
-          { value: 'active', label: `Đang học (${counts.active})` },
-          { value: 'registered', label: `Đã ghi danh (${counts.registered})` },
-          { value: 'waiting', label: `Danh sách chờ (${counts.waiting})` },
-          { value: 'future', label: `Đăng ký năm tới (${counts.future})` }
-        ].map(tab => (
-          <button
-            key={tab.value}
-            onClick={() => {
-              setSelectedStatus(tab.value);
-              setSelectedClassId("all"); // Reset class filter when switching tabs
-            }}
-            className={cn(
-              "px-4 py-2 font-bold text-[13px] rounded-lg transition-all whitespace-nowrap cursor-pointer",
-              selectedStatus === tab.value
-                ? "bg-primary text-on-primary shadow-xs"
-                : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low"
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        variant="pills"
+        ariaLabel="Trạng thái học sinh"
+        tabs={[
+          { id: 'active', label: `Đang học (${counts.active})` },
+          { id: 'registered', label: `Đã ghi danh (${counts.registered})` },
+          { id: 'waiting', label: `Danh sách chờ (${counts.waiting})` },
+          { id: 'future', label: `Đăng ký năm tới (${counts.future})` },
+        ]}
+        activeTab={selectedStatus}
+        onChange={(val) => {
+          setSelectedStatus(val);
+          setSelectedClassId('all');
+        }}
+        className="border-b-0 pb-1"
+      />
 
       {/* Filters & Search */}
-      <div className="md:bg-surface-container-lowest md:p-3.5 md:rounded-2xl md:border md:border-outline-variant/30 md:shadow-xs flex flex-wrap gap-2 md:gap-3.5 items-center mb-3 md:mb-4">
-        {/* Search Input */}
-        <div className="relative flex-1 min-w-0 md:flex-none md:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-on-surface-variant" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên học sinh, mã số..."
-            className="w-full pl-8.5 pr-3 py-1.5 border border-outline-variant/50 rounded-xl text-[12.5px] md:text-[14px] bg-transparent focus:outline-none focus:border-primary transition-colors h-8.5 md:h-10 font-medium"
-          />
-        </div>
-
-        <MobileFilterToggle
-          hasActiveFilters={selectedClassId !== 'all' || selectedBirthYear !== 'all' || selectedPriority !== 'all'}
-        >
-          {/* Class Filter - Only visible for Active and Registered tabs */}
-          {(selectedStatus === 'active' || selectedStatus === 'registered') && (
-            <select
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              className="w-full md:w-auto border border-outline-variant/50 rounded-xl px-3.5 py-2 text-[14px] bg-transparent focus:outline-none focus:border-primary transition-colors cursor-pointer font-semibold text-on-surface-variant"
-            >
-              <option value="all">Tất cả các lớp</option>
-              {classesList.map((c: any) => {
-                return (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                );
-              })}
-            </select>
-          )}
-
-          {/* Birth Year / Age Filter */}
-          {availableBirthYears.length > 0 && (
-            <select
-              value={selectedBirthYear}
-              onChange={(e) => setSelectedBirthYear(e.target.value)}
-              className="w-full md:w-auto border border-outline-variant/50 rounded-xl px-3.5 py-2 text-[14px] bg-transparent focus:outline-none focus:border-primary transition-colors cursor-pointer font-semibold text-on-surface-variant"
-            >
-              <option value="all">Tất cả độ tuổi</option>
-              {availableBirthYears.map((year) => {
-                const age = new Date().getFullYear() - year;
-                const ageLabel = age <= 0 ? '< 1 tuổi' : `${age} tuổi`;
-                return (
-                  <option key={year} value={year}>
-                    {year} ({ageLabel})
-                  </option>
-                );
-              })}
-            </select>
-          )}
-
-          {/* Priority Filter - Only visible for Waiting, Future and Registered tabs */}
-          {(selectedStatus === 'waiting' || selectedStatus === 'future' || selectedStatus === 'registered') && (
-            <select
-              value={selectedPriority}
-              onChange={(e) => setSelectedPriority(e.target.value)}
-              className="w-full md:w-auto border border-outline-variant/50 rounded-xl px-3.5 py-2 text-[14px] bg-transparent focus:outline-none focus:border-primary transition-colors cursor-pointer font-semibold text-on-surface-variant"
-            >
-              <option value="all">Tất cả các đối tượng</option>
-              <option value="Con GVNV">Ưu tiên 1 (Con GVNV)</option>
-              <option value="Anh chị đang học ở trường">Ưu tiên 2 (Anh chị đang học ở trường)</option>
-              <option value="HĐQT">Ưu tiên 3 (HĐQT)</option>
-              <option value="Phụ huynh cũ">Ưu tiên 4 (Phụ huynh cũ)</option>
-              <option value="Anh chị em cùng đăng ký">Ưu tiên 5 (Anh chị em cùng đăng ký)</option>
-              <option value="none">Không ưu tiên</option>
-            </select>
-          )}
-
-          <button
-            onClick={handleResetFilters}
-            className="px-4 py-2 text-primary text-[14px] font-bold hover:bg-primary/5 rounded-xl transition-all cursor-pointer md:ml-auto"
+      <FilterToolbar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Tìm theo tên học sinh, mã số..."
+        hasActiveFilters={
+          selectedClassId !== 'all' ||
+          selectedBirthYear !== 'all' ||
+          selectedPriority !== 'all' ||
+          Boolean(search)
+        }
+        onReset={handleResetFilters}
+      >
+        {(selectedStatus === 'active' || selectedStatus === 'registered') && (
+          <select
+            aria-label="Lọc theo lớp học"
+            value={selectedClassId}
+            onChange={(e) => setSelectedClassId(e.target.value)}
+            className="w-full sm:w-auto min-h-11 md:min-h-10 border border-outline-variant rounded-xl px-3.5 py-2 text-sm bg-surface text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer font-semibold"
           >
-            Xóa bộ lọc
-          </button>
-        </MobileFilterToggle>
-      </div>
+            <option value="all">Tất cả các lớp</option>
+            {classesList.map((c: any) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
+
+        {availableBirthYears.length > 0 && (
+          <select
+            aria-label="Lọc theo năm sinh"
+            value={selectedBirthYear}
+            onChange={(e) => setSelectedBirthYear(e.target.value)}
+            className="w-full sm:w-auto min-h-11 md:min-h-10 border border-outline-variant rounded-xl px-3.5 py-2 text-sm bg-surface text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer font-semibold"
+          >
+            <option value="all">Tất cả độ tuổi</option>
+            {availableBirthYears.map((year) => {
+              const age = new Date().getFullYear() - year;
+              const ageLabel = age <= 0 ? '< 1 tuổi' : `${age} tuổi`;
+              return (
+                <option key={year} value={year}>
+                  {year} ({ageLabel})
+                </option>
+              );
+            })}
+          </select>
+        )}
+
+        {(selectedStatus === 'waiting' ||
+          selectedStatus === 'future' ||
+          selectedStatus === 'registered') && (
+          <select
+            aria-label="Lọc theo đối tượng ưu tiên"
+            value={selectedPriority}
+            onChange={(e) => setSelectedPriority(e.target.value)}
+            className="w-full sm:w-auto min-h-11 md:min-h-10 border border-outline-variant rounded-xl px-3.5 py-2 text-sm bg-surface text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer font-semibold"
+          >
+            <option value="all">Tất cả các đối tượng</option>
+            <option value="Con GVNV">Ưu tiên 1 (Con GVNV)</option>
+            <option value="Anh chị đang học ở trường">Ưu tiên 2 (Anh chị đang học ở trường)</option>
+            <option value="HĐQT">Ưu tiên 3 (HĐQT)</option>
+            <option value="Phụ huynh cũ">Ưu tiên 4 (Phụ huynh cũ)</option>
+            <option value="Anh chị em cùng đăng ký">Ưu tiên 5 (Anh chị em cùng đăng ký)</option>
+            <option value="none">Không ưu tiên</option>
+          </select>
+        )}
+      </FilterToolbar>
 
       {/* Bulk Action Bar */}
-      {selectedKeys.size > 0 && (
+      {canManage && selectedKeys.size > 0 && (
         <div className="bg-primary/5 border border-primary/20 p-3.5 rounded-2xl flex flex-wrap items-center gap-3 animate-in slide-in-from-top-2 duration-200 shadow-2xs">
           <span className="text-[13.5px] font-extrabold text-primary flex items-center gap-1.5">
             <User className="w-4 h-4 text-primary" />
@@ -564,17 +559,16 @@ export function Students() {
               ))}
             </div>
           ) : isError ? (
-            <div className="p-16 text-center text-error space-y-3">
-              <h4 className="font-bold text-lg">Đã xảy ra lỗi khi tải dữ liệu</h4>
-              <p className="text-sm text-on-surface-variant">Vui lòng kiểm tra lại kết nối Supabase và thử lại.</p>
+            <div className="p-6">
+              <ErrorState onRetry={handleRefreshData} />
             </div>
           ) : studentsData.length === 0 ? (
-            <div className="py-24 text-center space-y-4">
-              <div className="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center mx-auto text-on-surface-variant">
-                <User className="w-8 h-8" />
-              </div>
-              <h4 className="font-bold text-lg text-on-surface">Không tìm thấy học sinh nào</h4>
-              <p className="text-sm text-on-surface-variant max-w-sm mx-auto">Không tìm thấy bản ghi nào trùng khớp với bộ lọc hoặc tìm kiếm hiện tại.</p>
+            <div className="p-6">
+              <EmptyState
+                icon={<User className="w-10 h-10" />}
+                title="Không tìm thấy học sinh nào"
+                description="Không tìm thấy bản ghi nào trùng khớp với bộ lọc hoặc tìm kiếm hiện tại."
+              />
             </div>
           ) : (
             <>
@@ -598,7 +592,7 @@ export function Students() {
                         />
                       ),
                       badge: (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-primary/10 text-primary">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-primary/10 text-primary">
                           {s.gender === 'male' ? 'Nam' : 'Nữ'}
                         </span>
                       ),
@@ -617,6 +611,17 @@ export function Students() {
                   })}
                   emptyMessage="Không tìm thấy học sinh nào"
                 />
+                {studentsData.length < totalCount && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleScrollToBottom}
+                    loading={isFetchingMore}
+                    className="w-full mt-3"
+                  >
+                    Tải thêm học sinh ({studentsData.length}/{totalCount})
+                  </Button>
+                )}
               </div>
 
               {/* Desktop Table View (hidden md:block) */}
@@ -629,7 +634,7 @@ export function Students() {
                   columns={tableColumns}
                   data={studentsData}
                   rowKey={(row) => row.id}
-                  selectable={true}
+                  selectable={canManage}
                   selectedKeys={selectedKeys}
                   onSelectionChange={setSelectedKeys}
                   onRowClick={(row) => handleOpenDetail(row.id)}
