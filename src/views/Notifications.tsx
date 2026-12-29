@@ -1,60 +1,75 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { 
-  Plus, 
-  Search, 
-  Bell, 
-  Mail, 
-  MailOpen, 
-  Trash2, 
-  Calendar, 
-  Tag, 
-  Users, 
-  MessageSquare,
+import {
+  Plus,
+  Bell,
+  MailOpen,
+  Trash2,
+  Calendar,
+  Users,
   AlertTriangle,
-  Info
+  Info,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { api } from "../lib/api";
 import { toast } from "../stores/toastStore";
-import { ConfirmDialog, useSlidePanel, ErrorState, MobileFilterToggle } from "../components/ui";
+import {
+  ConfirmDialog,
+  useSlidePanel,
+  ErrorState,
+  EmptyState,
+  PageHeader,
+  FilterToolbar,
+  Button,
+} from "../components/ui";
 import { NotificationForm } from "../components/forms/NotificationForm";
 import { NotificationDetailPanel } from "../components/details/NotificationDetailPanel";
 import { useAuthStore } from "../stores/authStore";
-import type { NotificationRow, ClassRow } from "../types";
-
-/** Notification row with joined user info from the `created_by` foreign key. */
-interface NotificationWithUser extends NotificationRow {
-  users?: { full_name: string; role: string } | null;
-}
-
+import type { NotificationRow } from "../types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { supabase } from "../lib/supabase";
 import { useClassesList } from "../hooks/useClassesList";
 
+interface NotificationWithUser extends NotificationRow {
+  users?: { full_name: string; role: string } | null;
+}
+
 export function Notifications() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
-  const isPrivileged = user?.role === 'admin' || user?.role === 'teacher';
+  const isPrivileged = user?.role === "admin" || user?.role === "teacher";
   const { openPanel } = useSlidePanel();
 
-  // Modal / Form States
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [selectedNotification, setSelectedNotification] = useState<NotificationWithUser | null>(null);
+  const [selectedNotification, setSelectedNotification] =
+    useState<NotificationWithUser | null>(null);
 
-  // Filter States
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState<string>("all");
-  const [selectedStatus, setSelectedStatus] = useState<string>("all"); // all, read, unread
+  const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const debouncedSearch = useDebouncedValue(search, 300);
 
-  // 1. Fetch classes for the creation form
   const { classesList } = useClassesList();
 
-  // 2. Fetch notifications list
-  const { data: notificationsResponse, isLoading, isError, refetch } = useQuery({
-    queryKey: ['notifications-list', selectedType, selectedStatus, debouncedSearch],
+  const invalidateAllNotifications = () => {
+    queryClient.invalidateQueries({ queryKey: ["notifications-list"] });
+    queryClient.invalidateQueries({ queryKey: ["topbar-notifications"] });
+    queryClient.invalidateQueries({ queryKey: ["sidebar-unread-count"] });
+  };
+
+  const {
+    data: notificationsResponse,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: [
+      "notifications-list",
+      selectedType,
+      selectedStatus,
+      debouncedSearch,
+    ],
     queryFn: () => {
       const filters: Record<string, string | number | boolean | null> = {};
 
@@ -67,57 +82,58 @@ export function Notifications() {
       }
 
       return api.getAll<NotificationWithUser>(
-        'notifications',
-        { page: 1, pageSize: 100, sortBy: 'sent_at', sortOrder: 'desc' },
-        { 
+        "notifications",
+        { page: 1, pageSize: 100, sortBy: "sent_at", sortOrder: "desc" },
+        {
           search: debouncedSearch || undefined,
-          filters: Object.keys(filters).length > 0 ? filters : undefined
+          filters: Object.keys(filters).length > 0 ? filters : undefined,
         },
-        '*, users:created_by(full_name, role)'
+        "*, users:created_by(full_name, role)"
       );
-    }
+    },
   });
-  const notifications = (notificationsResponse?.data?.data as NotificationWithUser[]) || [];
+  const notifications =
+    (notificationsResponse?.data?.data as NotificationWithUser[]) || [];
 
   const handleMarkAsRead = async (notif: NotificationWithUser) => {
     try {
-      const res = await api.update('notifications', notif.id, {
+      const res = await api.update("notifications", notif.id, {
         is_read: true,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       });
       if (res.error) throw new Error(res.error);
 
-      queryClient.invalidateQueries({ queryKey: ['notifications-list'] });
+      invalidateAllNotifications();
     } catch (err) {
-      toast.error('Lỗi', err instanceof Error ? err.message : 'Lỗi hệ thống');
+      toast.error("Lỗi", err instanceof Error ? err.message : "Lỗi hệ thống");
     }
   };
 
   const handleMarkAllRead = async () => {
-    const unread = notifications.filter(n => !n.is_read);
+    const unread = notifications.filter((n) => !n.is_read);
     if (unread.length === 0) return;
-    
-    const unreadIds = unread.map(n => n.id);
-    
+
+    const unreadIds = unread.map((n) => n.id);
+
     try {
-      toast.info('Đang xử lý...');
-      const { error } = await (supabase.from('notifications') as any)
+      toast.info("Đang xử lý...");
+      const { error } = await (supabase.from("notifications") as any)
         .update({
           is_read: true,
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         })
-        .in('id', unreadIds);
+        .in("id", unreadIds);
 
       if (error) throw error;
 
-      toast.success('Đã đánh dấu tất cả thông báo là đã đọc!');
-      queryClient.invalidateQueries({ queryKey: ['notifications-list'] });
-    } catch (err: any) {
-      toast.error('Lỗi', 'Không thể đánh dấu đã đọc toàn bộ');
+      toast.success("Đã đánh dấu tất cả thông báo là đã đọc!");
+      invalidateAllNotifications();
+    } catch {
+      toast.error("Lỗi", "Không thể đánh dấu đã đọc toàn bộ");
     }
   };
 
-  const handleDeleteClick = (notif: any) => {
+  const handleDeleteClick = (notif: NotificationWithUser) => {
     setSelectedNotification(notif);
     setIsDeleteDialogOpen(true);
   };
@@ -126,14 +142,14 @@ export function Notifications() {
     if (!selectedNotification) return;
     setIsDeleting(true);
     try {
-      const res = await api.remove('notifications', selectedNotification.id);
+      const res = await api.remove("notifications", selectedNotification.id);
       if (res.error) throw new Error(res.error);
-      
-      toast.success('Xóa thông báo thành công!');
-      queryClient.invalidateQueries({ queryKey: ['notifications-list'] });
+
+      toast.success("Xóa thông báo thành công!");
+      invalidateAllNotifications();
       setIsDeleteDialogOpen(false);
     } catch (err: any) {
-      toast.error('Lỗi khi xóa thông báo', err.message || 'Lỗi hệ thống');
+      toast.error("Lỗi khi xóa thông báo", err.message || "Lỗi hệ thống");
     } finally {
       setIsDeleting(false);
     }
@@ -141,60 +157,56 @@ export function Notifications() {
 
   const handleCreateNotification = () => {
     openPanel({
-      title: 'Soạn thông báo mới',
+      title: "Soạn thông báo mới",
       icon: <Plus size={14} />,
       width: 768,
       component: (
-        <NotificationForm 
+        <NotificationForm
           classesList={classesList}
-          onSuccess={() => {
-            queryClient.invalidateQueries({ queryKey: ['notifications-list'] });
-          }}
+          onSuccess={() => invalidateAllNotifications()}
         />
-      )
+      ),
     });
   };
 
-  const handleViewDetail = async (notif: any) => {
+  const handleViewDetail = async (notif: NotificationWithUser) => {
     if (!notif.is_read) {
       await handleMarkAsRead(notif);
     }
     openPanel({
-      title: 'Chi tiết thông báo',
+      title: "Chi tiết thông báo",
       icon: <Bell size={14} />,
       width: 768,
       component: (
-        <NotificationDetailPanel 
+        <NotificationDetailPanel
           notificationId={notif.id}
           classesList={classesList}
-          onDeleteSuccess={() => {
-            queryClient.invalidateQueries({ queryKey: ['notifications-list'] });
-          }}
+          onDeleteSuccess={() => invalidateAllNotifications()}
         />
-      )
+      ),
     });
   };
 
   const getTypeBadge = (type: string) => {
     switch (type) {
-      case 'announcement':
+      case "announcement":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-            <Info className="w-3 h-3" />
+            <Info className="w-3 h-3" aria-hidden="true" />
             Thông báo
           </span>
         );
-      case 'reminder':
+      case "reminder":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-container/30 text-warning border border-warning/20">
-            <Calendar className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-container text-on-warning-container border border-warning/20">
+            <Calendar className="w-3 h-3" aria-hidden="true" />
             Nhắc nhở
           </span>
         );
-      case 'alert':
+      case "alert":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container/20 text-error border border-error/20 animate-pulse">
-            <AlertTriangle className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container text-error border border-error/25">
+            <AlertTriangle className="w-3 h-3" aria-hidden="true" />
             Khẩn cấp
           </span>
         );
@@ -205,144 +217,162 @@ export function Notifications() {
 
   const getTargetLabel = (target: string, targetId: string | null) => {
     switch (target) {
-      case 'all':
-        return 'Toàn trường';
-      case 'class':
-        const cls = classesList.find(c => c.id === targetId);
-        return `Lớp ${cls?.name || 'Đã phân phối'}`;
-      case 'individual':
-        return 'Cá nhân';
+      case "all":
+        return "Toàn trường";
+      case "class": {
+        const cls = classesList.find((c) => c.id === targetId);
+        return `Lớp ${cls?.name || "Đã phân phối"}`;
+      }
+      case "individual":
+        return "Cá nhân";
       default:
-        return 'Khác';
+        return "Khác";
     }
   };
 
   return (
-    <div className="space-y-4 md:space-y-6 pt-2 md:pt-0 pb-32 md:pb-12">
-      {/* Header section */}
-      <div className="flex justify-between items-center gap-3 mt-2 md:mt-0 mb-3 md:mb-6">
-        <div className="min-w-0">
-          <h2 className="text-[18px] sm:text-[20px] md:text-[24px] font-bold italic font-playfair text-on-surface leading-tight tracking-[-0.02em]">
-            Thông báo
-          </h2>
-          <p className="hidden md:block text-xs md:text-sm text-on-surface-variant mt-1 font-inter">
-            Quản lý thông báo chung của trường, thông báo theo lớp và tương tác với phụ huynh qua Zalo OA.
-          </p>
-        </div>
+    <div className="space-y-5 max-w-[1400px] mx-auto pt-2 md:pt-0 pb-32 md:pb-12">
+      <PageHeader
+        title="Thông báo"
+        subtitle="Quản lý thông báo chung của trường, thông báo theo lớp và tương tác với phụ huynh qua Zalo OA."
+        actions={
+          <>
+            {notifications.some((n) => !n.is_read) && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleMarkAllRead}
+                leftIcon={<MailOpen className="w-4 h-4" />}
+              >
+                <span className="hidden sm:inline">Đọc tất cả</span>
+                <span className="sm:hidden">Đọc hết</span>
+              </Button>
+            )}
 
-        <div className="flex items-center gap-2 shrink-0">
-          {notifications.some(n => !n.is_read) && (
-            <button
-              onClick={handleMarkAllRead}
-              className="inline-flex items-center justify-center p-2 md:px-4 md:py-2 bg-surface hover:bg-surface-container border border-outline-variant/40 rounded-xl text-[13px] font-semibold text-on-surface transition-all cursor-pointer shrink-0"
-              title="Đọc tất cả thông báo"
-            >
-              <MailOpen className="w-4.5 h-4.5 md:w-4 md:h-4 text-on-surface-variant" />
-              <span className="hidden md:inline">Đọc Tất Cả</span>
-            </button>
-          )}
+            {isPrivileged && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleCreateNotification}
+                leftIcon={<Plus className="w-4 h-4" />}
+              >
+                <span className="hidden sm:inline">Soạn thông báo</span>
+                <span className="sm:hidden">Soạn mới</span>
+              </Button>
+            )}
+          </>
+        }
+      />
 
-          {isPrivileged && (
-            <button
-              onClick={handleCreateNotification}
-              className="bg-primary text-on-primary p-2 md:px-4 md:py-2 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-sm hover:shadow-md cursor-pointer duration-200 shrink-0"
-              title="Soạn thông báo mới"
-            >
-              <Plus className="w-4.5 h-4.5 md:w-4 md:h-4" />
-              <span className="hidden md:inline">Soạn Thông Báo</span>
-            </button>
-          )}
-        </div>
-      </div>
+      <FilterToolbar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Tìm kiếm nội dung thông báo..."
+        hasActiveFilters={
+          selectedType !== "all" ||
+          selectedStatus !== "all" ||
+          Boolean(search)
+        }
+        onReset={() => {
+          setSearch("");
+          setSelectedType("all");
+          setSelectedStatus("all");
+        }}
+      >
+        <select
+          aria-label="Lọc theo phân loại thông báo"
+          value={selectedType}
+          onChange={(e) => setSelectedType(e.target.value)}
+          className="w-full sm:w-auto min-h-11 md:min-h-10 bg-surface text-on-surface py-2 px-3 rounded-xl border border-outline-variant focus:border-primary focus:outline-none transition-colors text-sm font-semibold cursor-pointer"
+        >
+          <option value="all">Tất cả phân loại</option>
+          <option value="announcement">Thông báo chung</option>
+          <option value="reminder">Nhắc nhở</option>
+          <option value="alert">Khẩn cấp</option>
+        </select>
 
-      {/* Filters bar */}
-      <div className="flex flex-wrap md:flex-nowrap md:items-center justify-between gap-2.5 md:gap-4 md:bg-surface md:border md:border-outline-variant/40 rounded-2xl md:p-4">
-        <div className="relative flex-1 min-w-0 md:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant" />
-          <input
-            type="text"
-            placeholder="Tìm kiếm nội dung thông báo..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-surface-container-low hover:bg-surface-container-low/80 focus:bg-white text-on-surface placeholder-on-surface-variant pl-10 pr-4 py-2 rounded-xl border border-outline-variant/40 focus:border-primary focus:outline-none transition-all text-sm"
-          />
-        </div>
-
-        <MobileFilterToggle hasActiveFilters={selectedType !== 'all' || selectedStatus !== 'all'}>
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="w-full md:w-auto bg-surface-container-low text-on-surface py-2 px-3 rounded-xl border border-outline-variant/40 focus:border-primary focus:outline-none transition-all text-sm font-semibold cursor-pointer"
-          >
-            <option value="all">Tất cả phân loại</option>
-            <option value="announcement">Thông báo chung</option>
-            <option value="reminder">Nhắc nhở</option>
-            <option value="alert">Khẩn cấp</option>
-          </select>
-
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="w-full md:w-auto bg-surface-container-low text-on-surface py-2 px-3 rounded-xl border border-outline-variant/40 focus:border-primary focus:outline-none transition-all text-sm font-semibold cursor-pointer"
-          >
-            <option value="all">Tất cả trạng thái</option>
-            <option value="unread">Chưa đọc</option>
-            <option value="read">Đã đọc</option>
-          </select>
-        </MobileFilterToggle>
-      </div>
+        <select
+          aria-label="Lọc theo trạng thái đọc"
+          value={selectedStatus}
+          onChange={(e) => setSelectedStatus(e.target.value)}
+          className="w-full sm:w-auto min-h-11 md:min-h-10 bg-surface text-on-surface py-2 px-3 rounded-xl border border-outline-variant focus:border-primary focus:outline-none transition-colors text-sm font-semibold cursor-pointer"
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="unread">Chưa đọc</option>
+          <option value="read">Đã đọc</option>
+        </select>
+      </FilterToolbar>
 
       {/* Notifications list */}
       {isLoading ? (
         <div className="space-y-4">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="h-28 bg-surface border border-outline-variant/20 rounded-3xl animate-pulse" />
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-28 bg-surface border border-outline-variant/20 rounded-2xl animate-pulse"
+            />
           ))}
         </div>
       ) : isError ? (
         <ErrorState onRetry={refetch} />
       ) : notifications.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 border border-dashed border-outline-variant/60 rounded-3xl bg-surface-container-low/20">
-          <Bell className="w-12 h-12 text-on-surface-variant/40 mb-3 animate-pulse" />
-          <h3 className="text-base font-bold text-on-surface mb-1">Hộp thư trống</h3>
-          <p className="text-sm text-on-surface-variant text-center max-w-sm">
-            Không tìm thấy thông báo nào phù hợp với bộ lọc tìm kiếm hiện tại.
-          </p>
-        </div>
+        <EmptyState
+          icon={<Bell className="w-10 h-10" />}
+          title="Hộp thư trống"
+          description="Không tìm thấy thông báo nào phù hợp với bộ lọc tìm kiếm hiện tại."
+        />
       ) : (
-        <div className="space-y-4">
-          {notifications.map((notif: any) => {
+        <div className="space-y-3">
+          {notifications.map((notif) => {
             const isRead = notif.is_read;
-            const senderName = notif.users?.full_name || 'Hệ thống';
-            const senderRole = notif.users?.role === 'admin' ? 'BGH' : 'Giáo viên';
-            
+            const senderName = notif.users?.full_name || "Hệ thống";
+            const senderRole =
+              notif.users?.role === "admin" ? "BGH" : "Giáo viên";
+
             return (
               <div
                 key={notif.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => handleViewDetail(notif)}
+                onKeyDown={(e) => {
+                  if (
+                    e.target === e.currentTarget &&
+                    (e.key === "Enter" || e.key === " ")
+                  ) {
+                    e.preventDefault();
+                    handleViewDetail(notif);
+                  }
+                }}
                 className={cn(
-                  "p-5 rounded-3xl border transition-all flex flex-col md:flex-row items-start justify-between gap-4 select-none relative hover:shadow-md cursor-pointer",
+                  "p-4 md:p-5 rounded-2xl border transition-colors flex flex-col md:flex-row items-start justify-between gap-4 select-none relative hover:shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   isRead
                     ? "bg-surface border-outline-variant/40 hover:border-outline"
-                    : "bg-primary-container/10 border-primary/50 shadow-sm hover:border-primary"
+                    : "bg-primary-container/15 border-primary/45 shadow-2xs hover:border-primary"
                 )}
               >
-                <div className="space-y-2.5 flex-1">
+                <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {!isRead && (
-                      <span className="w-2 h-2 rounded-full bg-primary animate-ping shrink-0" />
+                      <span
+                        className="w-2.5 h-2.5 rounded-full bg-primary shrink-0"
+                        aria-label="Chưa đọc"
+                      />
                     )}
                     {getTypeBadge(notif.type)}
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-container-high/60 text-on-surface-variant border border-outline-variant/20">
-                      <Users className="w-3 h-3" />
+                      <Users className="w-3 h-3" aria-hidden="true" />
                       Gửi: {getTargetLabel(notif.target, notif.target_id)}
                     </span>
                   </div>
 
-                  <h3 className={cn(
-                    "text-base font-bold text-on-surface tracking-tight",
-                    !isRead ? "text-primary" : ""
-                  )}>
+                  <h3
+                    className={cn(
+                      "text-base font-bold text-on-surface tracking-tight",
+                      !isRead && "text-primary"
+                    )}
+                  >
                     {notif.title}
                   </h3>
 
@@ -350,39 +380,47 @@ export function Notifications() {
                     {notif.content}
                   </p>
 
-                  <div className="flex items-center gap-4 text-xs font-medium text-on-surface-variant/70 pt-2 border-t border-outline-variant/10">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5" />
-                      {new Date(notif.sent_at || notif.created_at).toLocaleString('vi-VN')}
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-on-surface-variant/80 pt-2 border-t border-outline-variant/15">
+                    <span className="flex items-center gap-1 font-inter tabular-nums">
+                      <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                      {new Date(
+                        notif.sent_at || notif.created_at
+                      ).toLocaleString("vi-VN")}
                     </span>
-                    <span>|</span>
-                    <span>Tác giả: <span className="font-semibold text-on-surface">{senderName} ({senderRole})</span></span>
+                    <span aria-hidden="true">|</span>
+                    <span>
+                      Tác giả:{" "}
+                      <span className="font-semibold text-on-surface">
+                        {senderName} ({senderRole})
+                      </span>
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end md:self-start shrink-0">
+                <div
+                  className="flex items-center gap-2 self-end md:self-start shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {!isRead && (
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleMarkAsRead(notif);
-                      }}
-                      className="p-2.5 hover:bg-surface-container rounded-xl text-on-surface-variant hover:text-primary transition-all cursor-pointer border border-outline-variant/30"
+                      type="button"
+                      onClick={() => handleMarkAsRead(notif)}
+                      aria-label="Đánh dấu đã đọc"
+                      className="h-10 w-10 flex items-center justify-center hover:bg-surface-container rounded-xl text-on-surface-variant hover:text-primary transition-colors cursor-pointer border border-outline-variant/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       title="Đánh dấu đã đọc"
                     >
-                      <MailOpen className="w-4 h-4" />
+                      <MailOpen className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                   {isPrivileged && (
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteClick(notif);
-                      }}
-                      className="p-2.5 hover:bg-error-container/20 rounded-xl text-on-surface-variant hover:text-error transition-all cursor-pointer border border-outline-variant/30"
+                      type="button"
+                      onClick={() => handleDeleteClick(notif)}
+                      aria-label="Xóa thông báo"
+                      className="h-10 w-10 flex items-center justify-center hover:bg-error-container/30 rounded-xl text-on-surface-variant hover:text-error transition-colors cursor-pointer border border-outline-variant/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       title="Xóa thông báo"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -392,9 +430,6 @@ export function Notifications() {
         </div>
       )}
 
-
-
-      {/* Delete Confirmation */}
       <ConfirmDialog
         open={isDeleteDialogOpen}
         onClose={() => setIsDeleteDialogOpen(false)}

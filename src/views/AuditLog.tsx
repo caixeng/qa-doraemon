@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Shield,
-  Filter,
   ChevronDown,
   ChevronRight,
   User,
@@ -12,7 +11,16 @@ import {
 import { cn } from "../lib/utils";
 import { api } from "../lib/api";
 import { formatDate } from "../lib/formatters";
-import { Button, Badge, Select, Skeleton, Pagination } from "../components/ui";
+import {
+  Badge,
+  Select,
+  Skeleton,
+  Pagination,
+  PageHeader,
+  FilterToolbar,
+  ErrorState,
+  EmptyState,
+} from "../components/ui";
 
 const TABLE_OPTIONS = [
   { value: "", label: "Tất cả bảng" },
@@ -24,9 +32,12 @@ const TABLE_OPTIONS = [
 ];
 
 const ACTION_COLORS: Record<string, string> = {
-  INSERT: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  UPDATE: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  DELETE: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  INSERT:
+    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+  UPDATE:
+    "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400",
+  DELETE:
+    "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -43,6 +54,27 @@ const TABLE_LABELS: Record<string, string> = {
   attendance: "Điểm danh",
 };
 
+const FIELD_LABELS: Record<string, string> = {
+  full_name: "Họ và tên",
+  name: "Tên",
+  status: "Trạng thái",
+  class_id: "Mã lớp",
+  role: "Vai trò",
+  phone: "Số điện thoại",
+  email: "Email",
+  is_active: "Đang hoạt động",
+  total_amount: "Tổng học phí",
+  paid_amount: "Đã thanh toán",
+  paid_date: "Ngày thanh toán",
+  due_date: "Hạn đóng",
+  note: "Ghi chú",
+  room_number: "Phòng học",
+  capacity: "Sức chứa",
+  work_status: "Trạng thái công tác",
+  job_title: "Chức danh",
+  date: "Ngày",
+};
+
 interface AuditEntry {
   id: string;
   action: string;
@@ -57,12 +89,60 @@ interface AuditEntry {
 
 const PAGE_SIZE = 20;
 
+function formatFieldValue(val: unknown): string {
+  if (val === null || val === undefined || val === "") return "—";
+  if (typeof val === "boolean") return val ? "Có" : "Không";
+  if (typeof val === "number") return val.toLocaleString("vi-VN");
+  if (typeof val === "object") return JSON.stringify(val);
+  return String(val);
+}
+
+function getEntryDisplayName(entry: AuditEntry): string {
+  const src = entry.new_data || entry.old_data;
+  if (src) {
+    const candidate =
+      src.full_name || src.name || src.title || src.student_code || src.email;
+    if (typeof candidate === "string" && candidate.trim()) {
+      return candidate.trim();
+    }
+  }
+  return entry.record_id ? `#${entry.record_id.slice(0, 8)}` : "Bản ghi";
+}
+
+function getDiffRows(entry: AuditEntry): { field: string; before: string; after: string }[] {
+  const ignored = new Set(["updated_at", "created_at"]);
+  const oldObj = entry.old_data || {};
+  const newObj = entry.new_data || {};
+
+  if (entry.action === "UPDATE") {
+    const keys = Array.from(new Set([...Object.keys(oldObj), ...Object.keys(newObj)]));
+    return keys
+      .filter((key) => !ignored.has(key))
+      .filter((key) => JSON.stringify(oldObj[key]) !== JSON.stringify(newObj[key]))
+      .map((key) => ({
+        field: FIELD_LABELS[key] || key,
+        before: formatFieldValue(oldObj[key]),
+        after: formatFieldValue(newObj[key]),
+      }));
+  }
+
+  const target = entry.action === "DELETE" ? oldObj : newObj;
+  return Object.keys(target)
+    .filter((key) => !ignored.has(key) && target[key] !== null && target[key] !== undefined && target[key] !== "")
+    .slice(0, 12)
+    .map((key) => ({
+      field: FIELD_LABELS[key] || key,
+      before: entry.action === "DELETE" ? formatFieldValue(target[key]) : "—",
+      after: entry.action === "DELETE" ? "—" : formatFieldValue(target[key]),
+    }));
+}
+
 export function AuditLog() {
   const [filterTable, setFilterTable] = useState("");
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["audit-log", filterTable, page],
     queryFn: async () => {
       const { data, error } = await api.callRpc<any>("get_audit_log", {
@@ -80,39 +160,37 @@ export function AuditLog() {
   const total = data?.total ?? 0;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold font-playfair text-on-surface">
-              Nhật ký hoạt động
-            </h1>
-            <p className="text-sm text-on-surface-variant">
-              Theo dõi tất cả thao tác thêm, sửa, xoá trong hệ thống
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-6 max-w-[1400px] mx-auto pb-24 md:pb-12">
+      <PageHeader
+        title="Nhật ký hoạt động"
+        subtitle="Theo dõi tất cả thao tác thêm, sửa, xoá trong hệ thống"
+        icon={<Shield className="w-5 h-5" />}
+        badge={
+          <Badge variant="neutral">
+            <span className="tabular-nums">{total} bản ghi</span>
+          </Badge>
+        }
+      />
 
-      {/* Filter */}
-      <div className="flex items-center gap-3 p-4 bg-surface-container rounded-xl border border-outline-variant/40">
-        <Filter className="w-4 h-4 text-on-surface-variant" />
-        <Select
-          value={filterTable}
-          onChange={(e) => {
-            setFilterTable(e.target.value);
-            setPage(1);
-          }}
-          options={TABLE_OPTIONS}
-        />
-        <span className="text-sm text-on-surface-variant ml-auto">
-          {total} bản ghi
-        </span>
-      </div>
+      <FilterToolbar
+        hasActiveFilters={Boolean(filterTable)}
+        onReset={() => {
+          setFilterTable("");
+          setPage(1);
+        }}
+      >
+        <div className="w-full sm:w-56">
+          <Select
+            aria-label="Lọc theo bảng dữ liệu"
+            value={filterTable}
+            onChange={(e) => {
+              setFilterTable(e.target.value);
+              setPage(1);
+            }}
+            options={TABLE_OPTIONS}
+          />
+        </div>
+      </FilterToolbar>
 
       {/* Log entries */}
       <div className="space-y-2">
@@ -130,95 +208,128 @@ export function AuditLog() {
               </div>
             </div>
           ))
+        ) : isError ? (
+          <ErrorState onRetry={refetch} />
         ) : entries.length === 0 ? (
-          <div className="text-center py-12 text-on-surface-variant">
-            <Database className="w-12 h-12 mx-auto mb-3 opacity-40" />
-            <p>Chưa có bản ghi nào</p>
-          </div>
+          <EmptyState
+            icon={<Database className="w-10 h-10" />}
+            title="Chưa có nhật ký hoạt động"
+            description="Các thao tác thêm, sửa, xoá dữ liệu trong hệ thống sẽ hiển thị tại đây."
+          />
         ) : (
-          entries.map((entry) => (
-            <div
-              key={entry.id}
-              className="bg-surface rounded-xl border border-outline-variant/40 overflow-hidden"
-            >
-              <button
-                onClick={() =>
-                  setExpandedId(expandedId === entry.id ? null : entry.id)
-                }
-                className="w-full flex items-center gap-3 p-4 text-left hover:bg-surface-container-low transition-colors"
+          entries.map((entry) => {
+            const isExpanded = expandedId === entry.id;
+            const diffRows = isExpanded ? getDiffRows(entry) : [];
+
+            return (
+              <div
+                key={entry.id}
+                className="bg-surface rounded-2xl border border-outline-variant/40 overflow-hidden"
               >
-                {expandedId === entry.id ? (
-                  <ChevronDown className="w-4 h-4 text-on-surface-variant shrink-0" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-on-surface-variant shrink-0" />
-                )}
-
-                <span
-                  className={cn(
-                    "px-2 py-0.5 rounded-full text-xs font-medium shrink-0",
-                    ACTION_COLORS[entry.action] || "bg-gray-100 text-gray-700"
-                  )}
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() =>
+                    setExpandedId(isExpanded ? null : entry.id)
+                  }
+                  className="w-full flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 p-4 text-left hover:bg-surface-container-low transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
                 >
-                  {ACTION_LABELS[entry.action] || entry.action}
-                </span>
+                  {isExpanded ? (
+                    <ChevronDown className="w-4 h-4 text-on-surface-variant shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-on-surface-variant shrink-0" aria-hidden="true" />
+                  )}
 
-                <Badge variant="neutral" className="shrink-0">
-                  {TABLE_LABELS[entry.table_name] || entry.table_name}
-                </Badge>
-
-                <span className="text-sm text-on-surface truncate flex-1">
-                  {entry.record_id?.slice(0, 8)}...
-                </span>
-
-                <span className="flex items-center gap-1.5 text-xs text-on-surface-variant shrink-0">
-                  <User className="w-3 h-3" />
-                  {entry.user_name || entry.user_email || "Hệ thống"}
-                </span>
-
-                <span className="flex items-center gap-1.5 text-xs text-on-surface-variant shrink-0">
-                  <Clock className="w-3 h-3" />
-                  {formatDate(entry.created_at, {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </button>
-
-              {expandedId === entry.id && (
-                <div className="px-4 pb-4 border-t border-outline-variant/40">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                    {entry.old_data && (
-                      <div>
-                        <p className="text-xs font-medium text-on-surface-variant mb-1">
-                          Dữ liệu cũ
-                        </p>
-                        <pre className="text-xs bg-surface-container-high p-3 rounded-lg overflow-x-auto max-h-48 text-on-surface">
-                          {JSON.stringify(entry.old_data, null, 2)}
-                        </pre>
-                      </div>
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0",
+                      ACTION_COLORS[entry.action] || "bg-surface-container text-on-surface"
                     )}
-                    {entry.new_data && (
-                      <div>
-                        <p className="text-xs font-medium text-on-surface-variant mb-1">
-                          Dữ liệu mới
-                        </p>
-                        <pre className="text-xs bg-surface-container-high p-3 rounded-lg overflow-x-auto max-h-48 text-on-surface">
-                          {JSON.stringify(entry.new_data, null, 2)}
-                        </pre>
+                  >
+                    {ACTION_LABELS[entry.action] || entry.action}
+                  </span>
+
+                  <Badge variant="neutral" className="shrink-0">
+                    {TABLE_LABELS[entry.table_name] || entry.table_name}
+                  </Badge>
+
+                  <span className="text-sm font-semibold text-on-surface truncate flex-1 min-w-[120px]">
+                    {getEntryDisplayName(entry)}
+                  </span>
+
+                  <span className="flex items-center gap-1.5 text-xs text-on-surface-variant shrink-0">
+                    <User className="w-3.5 h-3.5" aria-hidden="true" />
+                    {entry.user_name || entry.user_email || "Hệ thống"}
+                  </span>
+
+                  <span className="flex items-center gap-1.5 text-xs text-on-surface-variant font-inter tabular-nums shrink-0">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    {formatDate(entry.created_at, {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </button>
+
+                {isExpanded && (
+                  <div className="px-4 pb-4 pt-3 border-t border-outline-variant/40 bg-surface-container-low/40">
+                    {diffRows.length === 0 ? (
+                      <p className="text-xs text-on-surface-variant italic">
+                        Không có thay đổi trường dữ liệu nào được ghi nhận.
+                      </p>
+                    ) : (
+                      <div className="overflow-x-auto rounded-xl border border-outline-variant/40 bg-surface">
+                        <table className="w-full text-xs text-left border-collapse">
+                          <thead>
+                            <tr className="bg-surface-container-low border-b border-outline-variant/30 text-on-surface-variant uppercase tracking-wider">
+                              <th className="px-3 py-2 font-bold" scope="col">
+                                Trường dữ liệu
+                              </th>
+                              {entry.action !== "INSERT" && (
+                                <th className="px-3 py-2 font-bold" scope="col">
+                                  Trước thay đổi
+                                </th>
+                              )}
+                              {entry.action !== "DELETE" && (
+                                <th className="px-3 py-2 font-bold" scope="col">
+                                  Sau thay đổi
+                                </th>
+                              )}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-outline-variant/20">
+                            {diffRows.map((row) => (
+                              <tr key={row.field}>
+                                <td className="px-3 py-2 font-semibold text-on-surface whitespace-nowrap">
+                                  {row.field}
+                                </td>
+                                {entry.action !== "INSERT" && (
+                                  <td className="px-3 py-2 text-on-surface-variant break-all">
+                                    {row.before}
+                                  </td>
+                                )}
+                                {entry.action !== "DELETE" && (
+                                  <td className="px-3 py-2 font-medium text-on-surface break-all">
+                                    {row.after}
+                                  </td>
+                                )}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
                     )}
                   </div>
-                </div>
-              )}
-            </div>
-          ))
+                )}
+              </div>
+            );
+          })
         )}
       </div>
 
-      {/* Pagination */}
       {total > PAGE_SIZE && (
         <Pagination
           currentPage={page}

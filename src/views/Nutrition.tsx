@@ -1,35 +1,37 @@
 import { useState, useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { 
-  Plus, 
-  ChevronLeft, 
-  ChevronRight, 
-  Printer, 
-  Copy, 
-  Flame, 
-  Coffee, 
-  UtensilsCrossed, 
-  Apple, 
-  Eye
+import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Printer,
+  Copy,
+  Flame,
+  Coffee,
+  UtensilsCrossed,
+  Apple,
+  Eye,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { api } from "../lib/api";
 import { toast } from "../stores/toastStore";
-import { useSlidePanel, ErrorState, ConfirmDialog } from "../components/ui";
+import { useSlidePanel, ErrorState, ConfirmDialog, PageHeader, Button } from "../components/ui";
 import { MealPlanForm } from "../components/forms/MealPlanForm";
 import { MealPlanDetailPanel } from "../components/details/MealPlanDetailPanel";
 import { useAuthStore } from "../stores/authStore";
 import { useClassesList } from "../hooks/useClassesList";
 
 export function Nutrition({ classId }: { classId?: string }) {
-  const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const urlClassId = searchParams.get('classId') || undefined;
   const user = useAuthStore((state) => state.user);
   const isPrivileged = user?.role === 'admin' || user?.role === 'teacher';
   const { openPanel } = useSlidePanel();
 
   // States
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [selectedClassId, setSelectedClassId] = useState<string>(classId || "all");
+  const [selectedClassId, setSelectedClassId] = useState<string>(classId || urlClassId || "all");
   const [cloning, setCloning] = useState(false);
   const [showCloneConfirm, setShowCloneConfirm] = useState(false);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(() => {
@@ -40,8 +42,10 @@ export function Nutrition({ classId }: { classId?: string }) {
   useEffect(() => {
     if (classId) {
       setSelectedClassId(classId);
+    } else if (urlClassId) {
+      setSelectedClassId(urlClassId);
     }
-  }, [classId]);
+  }, [classId, urlClassId]);
 
   // 1. Fetch classes for creation form & filter
   const { classesList } = useClassesList();
@@ -177,7 +181,7 @@ export function Nutrition({ classId }: { classId?: string }) {
           mealPlanId={planId} 
           classesList={classesList}
           onDeleteSuccess={() => refetch()}
-          readOnly={!classId}
+          readOnly={!isPrivileged}
         />
       )
     });
@@ -190,6 +194,7 @@ export function Nutrition({ classId }: { classId?: string }) {
       width: 768,
       component: (
         <MealPlanForm 
+          mealPlan={selectedClassId !== 'all' ? { class_id: selectedClassId, date: startOfWeekStr, meal_type: 'breakfast_7h30' } : undefined}
           classesList={classesList}
           onSuccess={() => refetch()}
         />
@@ -335,53 +340,93 @@ export function Nutrition({ classId }: { classId?: string }) {
   return (
     <div className="space-y-6 print:space-y-4 print:p-0">
       {/* Header section - hidden in printing */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
+      <div className="print:hidden">
         {!classId ? (
-          <div>
-            <h2 className="text-[20px] md:text-[24px] font-bold italic font-playfair text-on-surface leading-tight tracking-[-0.02em]">Dinh Dưỡng & Thực Đơn</h2>
-            <p className="hidden md:block text-[13px] md:text-[14px] text-on-surface-variant mt-1 font-inter">
-              Lập kế hoạch thực đơn dinh dưỡng hàng tuần và in gửi phụ huynh học sinh.
-            </p>
-          </div>
+          <PageHeader
+            title="Dinh dưỡng & Thực đơn"
+            subtitle="Lập kế hoạch thực đơn dinh dưỡng hàng tuần (Thứ 2 – Thứ 7) và in gửi phụ huynh học sinh."
+            icon={<UtensilsCrossed className="w-5 h-5" />}
+            actions={
+              <>
+                {isPrivileged && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleCloneLastWeek(false)}
+                    disabled={cloning}
+                    loading={cloning}
+                    leftIcon={<Copy className="w-4 h-4" />}
+                  >
+                    <span className="hidden md:inline">Nhân bản tuần trước</span>
+                    <span className="md:hidden">Sao chép</span>
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePrint}
+                  leftIcon={<Printer className="w-4 h-4" />}
+                >
+                  <span className="hidden sm:inline">In thực đơn</span>
+                  <span className="sm:hidden">In</span>
+                </Button>
+                {isPrivileged && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleCreateMealPlan}
+                    leftIcon={<Plus className="w-4 h-4" />}
+                  >
+                    <span className="hidden sm:inline">Thêm thực đơn</span>
+                    <span className="sm:hidden">Thêm</span>
+                  </Button>
+                )}
+              </>
+            }
+          />
         ) : (
-          <div>
-            <h3 className="text-sm font-bold text-on-surface-variant uppercase tracking-wider font-inter">Thực đơn dinh dưỡng lớp</h3>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-bold text-on-surface-variant uppercase tracking-wider font-inter">
+              Thực đơn dinh dưỡng lớp
+            </h3>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {isPrivileged && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleCloneLastWeek(false)}
+                  disabled={cloning}
+                  loading={cloning}
+                  leftIcon={<Copy className="w-4 h-4" />}
+                >
+                  Nhân bản tuần trước
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handlePrint}
+                leftIcon={<Printer className="w-4 h-4" />}
+              >
+                In thực đơn
+              </Button>
+              {isPrivileged && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleCreateMealPlan}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  Thêm thực đơn
+                </Button>
+              )}
+            </div>
           </div>
         )}
-
-        <div className="flex flex-wrap gap-2 shrink-0">
-          {classId && isPrivileged && (
-            <button
-              onClick={() => handleCloneLastWeek(false)}
-              disabled={cloning}
-              className="inline-flex items-center justify-center gap-1.5 md:gap-2 bg-white hover:bg-surface-container border border-outline-variant/40 px-2.5 md:px-3.5 py-2 rounded-xl text-[13px] font-semibold text-on-surface transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
-              title="Nhân bản tuần trước"
-            >
-              <Copy className="w-4 h-4 text-on-surface-variant" />
-              <span className="hidden md:inline">{cloning ? 'Đang sao chép...' : 'Nhân Bản Tuần Trước'}</span>
-            </button>
-          )}
-
-          <button
-            onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-1.5 md:gap-2 bg-white hover:bg-surface-container border border-outline-variant/40 px-2.5 md:px-3.5 py-2 rounded-xl text-[13px] font-semibold text-on-surface transition-all cursor-pointer whitespace-nowrap shrink-0"
-            title="In thực đơn"
-          >
-            <Printer className="w-4 h-4 text-on-surface-variant" />
-            <span className="hidden md:inline">In Thực Đơn</span>
-          </button>
-
-          {classId && isPrivileged && (
-            <button
-              onClick={handleCreateMealPlan}
-              className="inline-flex items-center justify-center gap-1.5 md:gap-2 bg-primary text-on-primary hover:bg-primary/90 px-3 md:px-4 py-2 rounded-xl text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="md:hidden">Thêm</span>
-              <span className="hidden md:inline">Thêm Thực Đơn</span>
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Week navigator & Filters - hidden in printing */}
@@ -404,8 +449,8 @@ export function Nutrition({ classId }: { classId?: string }) {
             Tuần Này
           </button>
 
-          <span className="shrink-0 text-[12px] md:text-sm font-bold text-on-surface px-2 whitespace-nowrap">
-            {weekDates[0].toLocaleDateString('vi-VN')} - {weekDates[4].toLocaleDateString('vi-VN')}
+          <span className="shrink-0 text-[12px] md:text-sm font-bold font-inter tabular-nums text-on-surface px-2 whitespace-nowrap">
+            {weekDates[0].toLocaleDateString('vi-VN')} - {weekDates[5].toLocaleDateString('vi-VN')}
           </span>
 
           <button
@@ -438,7 +483,7 @@ export function Nutrition({ classId }: { classId?: string }) {
       <div className="hidden print:block text-center py-6 border-b border-double border-slate-300">
         <h1 className="text-2xl font-bold uppercase tracking-wide text-slate-800">THỰC ĐƠN DINH DƯỠNG TUẦN</h1>
         <p className="text-sm font-semibold text-slate-600 mt-1">
-          Từ ngày: {weekDates[0].toLocaleDateString('vi-VN')} đến ngày {weekDates[4].toLocaleDateString('vi-VN')}
+          Từ ngày: {weekDates[0].toLocaleDateString('vi-VN')} đến ngày {weekDates[5].toLocaleDateString('vi-VN')}
         </p>
         <p className="text-xs text-slate-500 mt-0.5">
           {selectedClassId === "all" ? "Áp dụng: Toàn trường" : `Áp dụng riêng cho lớp: ${classesList.find(c => c.id === selectedClassId)?.name}`}
@@ -498,15 +543,15 @@ export function Nutrition({ classId }: { classId?: string }) {
                         onClick={() => {
                           if (plan) {
                             handleOpenDetail(plan.id);
-                          } else if (classId && isPrivileged) {
+                          } else if (isPrivileged) {
                             handleQuickAddClick(dateStr, row.mealType);
                           }
                         }}
                         className={cn(
-                          "bg-surface rounded-2xl border p-3.5 shadow-2xs transition-all",
+                          "bg-surface rounded-2xl border p-3.5 shadow-2xs transition-colors",
                           plan
                             ? "border-outline-variant/40 hover:border-primary/40 cursor-pointer active:scale-99"
-                            : classId && isPrivileged
+                            : isPrivileged
                             ? "border-dashed border-outline-variant/60 hover:border-primary/60 cursor-pointer"
                             : "border-outline-variant/20 opacity-70"
                         )}
@@ -547,9 +592,9 @@ export function Nutrition({ classId }: { classId?: string }) {
                           </div>
                         ) : (
                           <div className="py-2 text-center">
-                            {classId && isPrivileged ? (
+                            {isPrivileged ? (
                               <span className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
-                                <Plus className="w-3.5 h-3.5" /> Thêm thực đơn cho giờ này
+                                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Thêm thực đơn cho giờ này
                               </span>
                             ) : (
                               <span className="text-xs text-on-surface-variant/50 italic">
@@ -691,13 +736,15 @@ export function Nutrition({ classId }: { classId?: string }) {
                             </div>
                           ) : (
                             <div className="flex flex-col items-center justify-center min-h-[90px] h-full" onClick={(e) => e.stopPropagation()}>
-                              {classId && isPrivileged ? (
+                              {isPrivileged ? (
                                 <button
+                                  type="button"
                                   onClick={() => handleQuickAddClick(dateStr, row.mealType)}
-                                  className="w-8 h-8 rounded-full border border-dashed border-sky-200 dark:border-slate-700 hover:border-primary dark:hover:border-primary text-sky-400 dark:text-slate-500 hover:text-primary dark:hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10 flex items-center justify-center transition-all cursor-pointer print:hidden"
+                                  aria-label={`Thêm thực đơn ${row.mealGroupLabel} (${row.timeLabel}) ngày ${d.toLocaleDateString('vi-VN')}`}
+                                  className="w-9 h-9 rounded-full border border-dashed border-sky-200 dark:border-slate-700 hover:border-primary dark:hover:border-primary text-sky-400 dark:text-slate-500 hover:text-primary dark:hover:text-primary hover:bg-primary/5 dark:hover:bg-primary/10 flex items-center justify-center transition-colors cursor-pointer print:hidden"
                                   title="Thêm thực đơn nhanh"
                                 >
-                                  <Plus className="w-3.5 h-3.5" />
+                                  <Plus className="w-4 h-4" aria-hidden="true" />
                                 </button>
                               ) : (
                                 <span className="text-xs text-slate-400/60 dark:text-slate-500/50 italic select-none">Chưa có thực đơn</span>

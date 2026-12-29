@@ -1,23 +1,29 @@
 import { useState, useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { 
-  Plus, 
-  ChevronLeft, 
-  ChevronRight, 
-  Printer, 
-  Copy, 
-  Save, 
-  Edit2, 
+import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Printer,
+  Copy,
+  Save,
+  Edit2,
   CalendarRange,
   BookOpen,
   UserCheck,
-  CheckCircle2,
-  FileSpreadsheet
+  Info,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { api } from "../lib/api";
 import { toast } from "../stores/toastStore";
-import { useSlidePanel, ErrorState, ConfirmDialog } from "../components/ui";
+import {
+  useSlidePanel,
+  ConfirmDialog,
+  PageHeader,
+  Badge,
+  Button,
+} from "../components/ui";
 import { WeeklyPlanForm } from "../components/forms/WeeklyPlanForm";
 import { useAuthStore } from "../stores/authStore";
 import { useClassesList } from "../hooks/useClassesList";
@@ -178,13 +184,14 @@ interface CreatePlanFormProps {
   onClose: () => void;
   onCreate: (classId: string, weekMonday: Date, theme: string, approver: string) => void;
   classId?: string;
+  defaultApprover: string;
 }
 
-function CreatePlanForm({ classesList, onClose, onCreate, classId }: CreatePlanFormProps) {
+function CreatePlanForm({ classesList, onClose, onCreate, classId, defaultApprover }: CreatePlanFormProps) {
   const [selectedClass, setSelectedClass] = useState(classId || classesList[0]?.id || "");
   const [weekDate, setWeekDate] = useState(new Date().toISOString().split('T')[0]);
   const [theme, setTheme] = useState("Thế giới đại dương");
-  const [approver, setApprover] = useState("Hiệu Trưởng Nguyễn Thị Thu");
+  const [approver, setApprover] = useState(defaultApprover);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,8 +247,8 @@ function CreatePlanForm({ classesList, onClose, onCreate, classId }: CreatePlanF
             type="text"
             value={approver}
             onChange={(e) => setApprover(e.target.value)}
-            className="w-full bg-surface-container-low text-on-surface py-2.5 px-3.5 rounded-xl border border-outline-variant/40 focus:border-primary text-sm font-medium transition-all"
-            placeholder="Ví dụ: Hiệu Trưởng Nguyễn Thị Thu"
+            className="w-full bg-surface-container-low text-on-surface py-2.5 px-3.5 rounded-xl border border-outline-variant/40 focus:border-primary text-sm font-medium transition-colors"
+            placeholder="Nhập tên Hiệu trưởng hoặc người duyệt"
           />
         </div>
 
@@ -266,13 +273,28 @@ function CreatePlanForm({ classesList, onClose, onCreate, classId }: CreatePlanF
 }
 
 export function WeeklyPlans({ classId }: { classId?: string }) {
-  const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const urlClassId = searchParams.get("classId") || undefined;
   const user = useAuthStore((state) => state.user);
   const isPrivileged = user?.role === 'admin' || user?.role === 'teacher';
   const { openPanel, closePanel } = useSlidePanel();
 
+  // Fetch school principal name dynamically
+  const { data: schoolInfo } = useQuery({
+    queryKey: ['school-principal', user?.school_id],
+    queryFn: async () => {
+      const res = await api.getAll<any>('schools', { page: 1, pageSize: 1 });
+      return res.data?.data?.[0] || null;
+    },
+  });
+  const defaultApprover = schoolInfo?.principal_name
+    ? `Hiệu trưởng ${schoolInfo.principal_name}`
+    : 'Ban Giám hiệu';
+
   // States
   const [newPlanDraft, setNewPlanDraft] = useState<any>(null);
+  const [isDirty, setIsDirty] = useState(false);
+  const [pendingNavAction, setPendingNavAction] = useState<(() => void) | null>(null);
 
   const handleCreateNewPlan = () => {
     if (classesList.length === 0 && !classId) return;
@@ -284,6 +306,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
         <CreatePlanForm 
           classesList={classesList}
           classId={classId}
+          defaultApprover={defaultApprover}
           onClose={closePanel}
           onCreate={(targetClassId, weekMonday, newTheme, approver) => {
             const weekMondayStr = weekMonday.toISOString().split('T')[0];
@@ -298,6 +321,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
             setTheme(newTheme);
             setApproverName(approver);
             setRows(DEFAULT_ROWS);
+            setIsDirty(true);
             closePanel();
             toast.success("Đã tạo khung kế hoạch tuần mới. Bấm vào các ô trong bảng dưới đây để nhập nội dung và bấm 'Lưu Kế Hoạch'!");
           }}
@@ -307,7 +331,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
   };
 
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [selectedClassId, setSelectedClassId] = useState<string>(classId || "");
+  const [selectedClassId, setSelectedClassId] = useState<string>(classId || urlClassId || "");
   const [theme, setTheme] = useState<string>("Thế giới đại dương");
   const [approverName, setApproverName] = useState<string>("");
   const [rows, setRows] = useState<any[]>(DEFAULT_ROWS);
@@ -322,11 +346,33 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
     return map[day] || 'mon';
   });
 
+  const canEditPlan = isPrivileged && Boolean(selectedClassId);
+
   useEffect(() => {
     if (classId) {
       setSelectedClassId(classId);
+    } else if (urlClassId) {
+      setSelectedClassId(urlClassId);
     }
-  }, [classId]);
+  }, [classId, urlClassId]);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
+  const guardNavigation = (action: () => void) => {
+    if (isDirty) {
+      setPendingNavAction(() => action);
+    } else {
+      action();
+    }
+  };
 
   // 1. Fetch classes
   const { classesList, isLoading: loadingClasses } = useClassesList();
@@ -378,48 +424,54 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
   useEffect(() => {
     if (activePlan) {
       setTheme(activePlan.theme || "");
-      setApproverName(activePlan.approver_name || "");
+      setApproverName(activePlan.approver_name || defaultApprover);
       if (Array.isArray(activePlan.content) && activePlan.content.length > 0) {
         setRows(activePlan.content);
       } else {
         setRows(DEFAULT_ROWS);
       }
-      setNewPlanDraft(null); // Clear draft khi đã có dữ liệu lưu trên DB
+      setNewPlanDraft(null);
+      setIsDirty(false);
     } else {
-      // Khi chưa có record trên DB:
-      // Nếu trùng khớp với thông tin nháp vừa tạo mới, ta dùng thông tin nháp thay vì ghi đè bằng mặc định!
       if (newPlanDraft && newPlanDraft.classId === selectedClassId && newPlanDraft.weekMondayStr === startOfWeekStr) {
         setTheme(newPlanDraft.theme);
         setApproverName(newPlanDraft.approverName);
         setRows(DEFAULT_ROWS);
       } else {
         setTheme("Thế giới đại dương");
-        setApproverName("Hiệu Trưởng Nguyễn Thị Thu");
+        setApproverName(defaultApprover);
         setRows(DEFAULT_ROWS);
+        setIsDirty(false);
       }
     }
-  }, [activePlan, selectedClassId, startOfWeekStr, newPlanDraft]);
+  }, [activePlan, selectedClassId, startOfWeekStr, newPlanDraft, defaultApprover]);
 
-  // Navigate weeks
+  // Navigate weeks (guarded by unsaved changes check)
   const handlePrevWeek = () => {
-    const d = new Date(currentDate);
-    d.setDate(d.getDate() - 7);
-    setCurrentDate(d);
+    guardNavigation(() => {
+      const d = new Date(currentDate);
+      d.setDate(d.getDate() - 7);
+      setCurrentDate(d);
+    });
   };
 
   const handleNextWeek = () => {
-    const d = new Date(currentDate);
-    d.setDate(d.getDate() + 7);
-    setCurrentDate(d);
+    guardNavigation(() => {
+      const d = new Date(currentDate);
+      d.setDate(d.getDate() + 7);
+      setCurrentDate(d);
+    });
   };
 
   const handleToday = () => {
-    setCurrentDate(new Date());
+    guardNavigation(() => {
+      setCurrentDate(new Date());
+    });
   };
 
   // Open Edit panel for a specific row & cell
   const handleEditCell = (rowId: string, dayKey: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'common') => {
-    if (!isPrivileged) return;
+    if (!canEditPlan) return;
     const targetRow = rows.find(r => r.id === rowId);
     if (!targetRow) return;
 
@@ -434,6 +486,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
           onClose={closePanel}
           onSave={(updatedRow) => {
             setRows(prev => prev.map(r => r.id === rowId ? updatedRow : r));
+            setIsDirty(true);
             closePanel();
             toast.success("Đã cập nhật hoạt động tạm thời. Đừng quên bấm 'Lưu Kế Hoạch' để hoàn tất!");
           }}
@@ -470,6 +523,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
         if (res.error) throw new Error(res.error);
         toast.success("Tạo mới kế hoạch tuần thành công!");
       }
+      setIsDirty(false);
       refetch();
     } catch (err: any) {
       toast.error("Lỗi khi lưu kế hoạch", err.message || "Lỗi hệ thống");
@@ -513,11 +567,12 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
 
       // Clone content and theme
       setTheme(lastWeekPlan.theme);
-      setApproverName(lastWeekPlan.approver_name || "Hiệu Trưởng Nguyễn Thị Thu");
+      setApproverName(lastWeekPlan.approver_name || defaultApprover);
       if (Array.isArray(lastWeekPlan.content)) {
         setRows(lastWeekPlan.content);
       }
-      toast.success("Sao chép thành công! Đừng quên bấm 'Lưu Kế Hoạch' để cập nhật vào database.");
+      setIsDirty(true);
+      toast.success("Sao chép thành công! Đừng quên bấm 'Lưu Kế Hoạch' để cập nhật vào cơ sở dữ liệu.");
     } catch (err: any) {
       toast.error("Lỗi khi sao chép", err.message || "Lỗi hệ thống");
     } finally {
@@ -549,67 +604,127 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
   return (
     <div className="space-y-6 print:space-y-0 print:p-0">
       {/* Header Panel - Hidden in Printing */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
+      <div className="print:hidden">
         {!classId ? (
-          <div>
-            <h2 className="text-[20px] md:text-[24px] font-bold italic font-playfair text-on-surface leading-tight tracking-[-0.02em]">Kế Hoạch Tuần</h2>
-            <p className="hidden md:block text-[13px] md:text-[14px] text-on-surface-variant mt-1 font-inter">
-              Xây dựng thời khóa biểu học tập, vui chơi hàng tuần cho lớp học của các cô.
-            </p>
-          </div>
+          <PageHeader
+            title="Kế Hoạch Tuần"
+            subtitle="Xây dựng thời khóa biểu học tập, vui chơi hàng tuần cho từng lớp học."
+            icon={<CalendarRange className="w-5 h-5" />}
+            badge={isDirty ? <Badge variant="warning">Chưa lưu</Badge> : undefined}
+            actions={
+              <>
+                {canEditPlan && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleCreateNewPlan}
+                    leftIcon={<Plus className="w-4 h-4" />}
+                  >
+                    <span className="hidden md:inline">Tạo kế hoạch mới</span>
+                    <span className="md:hidden">Tạo mới</span>
+                  </Button>
+                )}
+                {canEditPlan && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleCloneLastWeek(false)}
+                    disabled={cloning}
+                    loading={cloning}
+                    leftIcon={<Copy className="w-4 h-4" />}
+                  >
+                    <span className="hidden lg:inline">Nhân bản tuần trước</span>
+                    <span className="lg:hidden">Sao chép</span>
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePrint}
+                  leftIcon={<Printer className="w-4 h-4" />}
+                >
+                  <span className="hidden sm:inline">In kế hoạch</span>
+                  <span className="sm:hidden">In</span>
+                </Button>
+                {canEditPlan && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleSavePlan}
+                    disabled={saving}
+                    loading={saving}
+                    leftIcon={<Save className="w-4 h-4" />}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    {saving ? 'Đang lưu...' : 'Lưu kế hoạch'}
+                  </Button>
+                )}
+              </>
+            }
+          />
         ) : (
-          <div>
-            <h3 className="text-sm font-bold text-on-surface-variant uppercase tracking-wider font-inter">Kế hoạch tuần học tập</h3>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold text-on-surface-variant uppercase tracking-wider font-inter">
+                Kế hoạch tuần học tập
+              </h3>
+              {isDirty && <Badge variant="warning">Chưa lưu</Badge>}
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {canEditPlan && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleCreateNewPlan}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  Tạo kế hoạch mới
+                </Button>
+              )}
+              {canEditPlan && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleCloneLastWeek(false)}
+                  disabled={cloning}
+                  loading={cloning}
+                  leftIcon={<Copy className="w-4 h-4" />}
+                >
+                  Nhân bản tuần trước
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handlePrint}
+                leftIcon={<Printer className="w-4 h-4" />}
+              >
+                In kế hoạch
+              </Button>
+              {canEditPlan && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleSavePlan}
+                  disabled={saving}
+                  loading={saving}
+                  leftIcon={<Save className="w-4 h-4" />}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {saving ? 'Đang lưu...' : 'Lưu kế hoạch'}
+                </Button>
+              )}
+            </div>
           </div>
         )}
-
-        <div className="flex flex-wrap gap-2 shrink-0">
-          {classId && isPrivileged && (
-            <button
-              onClick={handleCreateNewPlan}
-              className="inline-flex items-center justify-center gap-1.5 md:gap-2 bg-primary text-on-primary hover:bg-primary/95 px-3 md:px-4 py-2 rounded-xl text-[13px] font-semibold shadow-xs transition-all cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tạo Kế Hoạch Mới</span>
-            </button>
-          )}
-
-          {classId && isPrivileged && (
-            <button
-              onClick={() => handleCloneLastWeek(false)}
-              disabled={cloning}
-              className="inline-flex items-center justify-center gap-1.5 md:gap-2 bg-white dark:bg-slate-800 hover:bg-surface-container border border-outline-variant/40 px-2.5 md:px-3.5 py-2 rounded-xl text-[13px] font-semibold text-on-surface transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
-              title="Nhân bản tuần trước"
-            >
-              <Copy className="w-4 h-4 text-on-surface-variant" />
-              <span className="hidden md:inline">{cloning ? 'Đang sao chép...' : 'Nhân Bản Tuần Trước'}</span>
-            </button>
-          )}
-
-          <button
-            onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-1.5 md:gap-2 bg-white dark:bg-slate-800 hover:bg-surface-container border border-outline-variant/40 px-2.5 md:px-3.5 py-2 rounded-xl text-[13px] font-semibold text-on-surface transition-all cursor-pointer whitespace-nowrap"
-            title="In kế hoạch"
-          >
-            <Printer className="w-4 h-4 text-on-surface-variant" />
-            <span className="hidden md:inline">In Kế Hoạch</span>
-          </button>
-
-          {classId && isPrivileged && (
-            <button
-              onClick={handleSavePlan}
-              disabled={saving}
-              className="inline-flex items-center justify-center gap-1.5 md:gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3 md:px-4 py-2 rounded-xl text-[13px] font-semibold shadow-xs transition-all cursor-pointer whitespace-nowrap"
-            >
-              <Save className="w-4 h-4" />
-              <span>{saving ? 'Đang lưu...' : 'Lưu Kế Hoạch'}</span>
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Week Navigator, Class Selector & Week Topic - Hidden in Printing */}
-      <div className="bg-surface dark:bg-slate-900 border border-outline-variant/40 rounded-2xl p-4 space-y-4 print:hidden shadow-xs">
+      <div className="bg-surface border border-outline-variant/40 rounded-2xl p-4 space-y-4 print:hidden shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Week Navigator */}
           <div className="flex items-center gap-1.5 md:gap-2 overflow-x-auto">
@@ -648,11 +763,15 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
           {/* Class Select */}
           {!classId && (
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-on-surface-variant" />
+              <BookOpen className="w-4 h-4 text-on-surface-variant" aria-hidden="true" />
               <select
+                aria-label="Chọn lớp học"
                 value={selectedClassId}
-                onChange={(e) => setSelectedClassId(e.target.value)}
-                className="bg-surface-container-low dark:bg-slate-800 text-on-surface py-2 px-3 rounded-xl border border-outline-variant/40 focus:border-primary focus:outline-none transition-all text-sm font-semibold cursor-pointer min-w-[200px]"
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  guardNavigation(() => setSelectedClassId(nextId));
+                }}
+                className="bg-surface-container-low text-on-surface py-2 px-3 rounded-xl border border-outline-variant/40 focus:border-primary focus:outline-none transition-colors text-sm font-semibold cursor-pointer min-w-[200px]"
               >
                 {loadingClasses ? (
                   <option>Đang tải lớp học...</option>
@@ -675,8 +794,12 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
             <input
               type="text"
               value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-              className="w-full bg-surface-container-low dark:bg-slate-800 text-on-surface py-2.5 px-3.5 rounded-xl border border-outline-variant/40 focus:border-primary text-sm font-medium transition-all"
+              disabled={!canEditPlan}
+              onChange={(e) => {
+                setTheme(e.target.value);
+                setIsDirty(true);
+              }}
+              className="w-full bg-surface-container-low text-on-surface py-2.5 px-3.5 rounded-xl border border-outline-variant/40 focus:border-primary text-sm font-medium transition-colors disabled:opacity-60"
               placeholder="Nhập tên chủ đề (ví dụ: Thế giới đại dương)"
             />
           </div>
@@ -687,34 +810,30 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
               <input
                 type="text"
                 value={approverName}
-                onChange={(e) => setApproverName(e.target.value)}
-                className="w-full bg-surface-container-low dark:bg-slate-800 text-on-surface py-2.5 px-3.5 pl-10 rounded-xl border border-outline-variant/40 focus:border-primary text-sm font-medium transition-all"
-                placeholder="Ví dụ: Hiệu Trưởng Nguyễn Thị Thu"
+                disabled={!canEditPlan}
+                onChange={(e) => {
+                  setApproverName(e.target.value);
+                  setIsDirty(true);
+                }}
+                className="w-full bg-surface-container-low text-on-surface py-2.5 px-3.5 pl-10 rounded-xl border border-outline-variant/40 focus:border-primary text-sm font-medium transition-colors disabled:opacity-60"
+                placeholder="Nhập tên Hiệu trưởng / Người duyệt"
               />
-              <UserCheck className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-3.5" />
+              <UserCheck className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-3.5" aria-hidden="true" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Hướng dẫn chỉnh sửa - chỉ hiện khi giáo viên/admin đăng nhập */}
-      {isPrivileged && (
-        <div className="bg-sky-50/70 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/30 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-sky-900 dark:text-sky-300 print:hidden shadow-2xs leading-relaxed font-inter">
-          <span className="flex h-2 w-2 relative shrink-0 mt-1">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
-          </span>
+      {canEditPlan && (
+        <div className="bg-primary-container/25 border border-primary/20 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-on-surface print:hidden shadow-2xs leading-relaxed font-inter">
+          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <strong>Hướng dẫn lập kế hoạch:</strong>
-            <ul className="list-disc pl-4 mt-1 space-y-1">
-              {classId ? (
-                <li>Chọn Tuần học cần làm việc ở bộ lọc phía trên. Nếu tuần đó chưa có dữ liệu, hệ thống tự động tải khung kế hoạch mẫu.</li>
-              ) : (
-                <li>Chọn Lớp học và Tuần học cần làm việc ở bộ lọc phía trên. Nếu tuần đó chưa có dữ liệu, hệ thống tự động tải khung kế hoạch mẫu.</li>
-              )}
+            <ul className="list-disc pl-4 mt-1 space-y-1 text-on-surface-variant">
+              <li>Chọn Lớp học và Tuần học ở bộ lọc phía trên. Nếu tuần đó chưa có dữ liệu, hệ thống tự động tải khung kế hoạch mẫu.</li>
               <li>Bấm <strong>trực tiếp vào bất kỳ ô nào</strong> trong bảng dưới đây để mở bảng nhập liệu hoạt động.</li>
-              <li>Sau khi hoàn thành chỉnh sửa, hãy bấm nút <strong className="text-emerald-600 dark:text-emerald-400">Lưu Kế Hoạch</strong> ở trên cùng để lưu lại vào cơ sở dữ liệu.</li>
-              <li>Bạn cũng có thể bấm <strong className="text-primary">Tạo Kế Hoạch Mới</strong> để chọn nhanh lớp/tuần khác và dựng khung kế hoạch tuần mới.</li>
+              <li>Sau khi hoàn thành chỉnh sửa, hãy bấm nút <strong className="text-emerald-600 dark:text-emerald-400">Lưu kế hoạch</strong> ở trên cùng để lưu vào cơ sở dữ liệu.</li>
             </ul>
           </div>
         </div>
@@ -789,10 +908,10 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
                 return (
                   <div
                     key={row.id}
-                    onClick={() => isPrivileged && handleEditCell(row.id, isCommon ? 'common' : selectedDayKey)}
+                    onClick={() => canEditPlan && handleEditCell(row.id, isCommon ? 'common' : selectedDayKey)}
                     className={cn(
-                      "bg-surface rounded-2xl border p-3.5 shadow-2xs transition-all",
-                      isPrivileged ? "cursor-pointer active:scale-99 hover:border-primary/40" : "",
+                      "bg-surface rounded-2xl border p-3.5 shadow-2xs transition-colors",
+                      canEditPlan ? "cursor-pointer active:scale-99 hover:border-primary/40" : "",
                       isCommon ? "border-sky-200/60 dark:border-sky-900/40 bg-sky-50/15" : "border-outline-variant/40"
                     )}
                   >
@@ -806,13 +925,13 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
                         </h4>
                       </div>
                       {isCommon ? (
-                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded-full border border-sky-200/50">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded-full border border-sky-200/50">
                           Chung cả tuần
                         </span>
                       ) : (
-                        isPrivileged && (
+                        canEditPlan && (
                           <span className="p-1 rounded-lg text-primary hover:bg-primary/10 transition-colors">
-                            <Edit2 className="w-3.5 h-3.5" />
+                            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </span>
                         )
                       )}
@@ -821,7 +940,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
                     <div className="text-[12.5px] font-medium text-on-surface leading-relaxed whitespace-pre-line">
                       {content || (
                         <span className="text-on-surface-variant/40 italic">
-                          {isPrivileged ? "Chưa có nội dung — Chạm để nhập" : "Chưa có nội dung"}
+                          {canEditPlan ? "Chưa có nội dung — Chạm để nhập" : "Chưa có nội dung"}
                         </span>
                       )}
                     </div>
@@ -858,25 +977,25 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
                     /* Dòng hoạt động chung - Gộp ô (ColSpan=6) */
                     <td
                       colSpan={6}
-                      onClick={() => classId && isPrivileged && handleEditCell(row.id, 'common')}
+                      onClick={() => canEditPlan && handleEditCell(row.id, 'common')}
                       className={cn(
-                        "px-4 py-4 text-center align-middle relative group transition-all print:border-slate-900",
-                        classId && isPrivileged ? "cursor-pointer hover:bg-primary/5 dark:hover:bg-slate-800/30" : ""
+                        "px-4 py-4 text-center align-middle relative group transition-colors print:border-slate-900",
+                        canEditPlan ? "cursor-pointer hover:bg-primary/5" : ""
                       )}
                     >
                       <div className="flex flex-col items-center justify-center space-y-1">
                         <div className="text-xs font-black uppercase tracking-wider text-primary dark:text-blue-400 print:text-slate-900 print:text-[12px]">
                           {row.name}
                         </div>
-                        <div className="text-xs font-medium text-on-surface-variant dark:text-slate-300 text-left whitespace-pre-line leading-relaxed max-w-3xl mx-auto print:text-slate-800 print:text-[12px]">
+                        <div className="text-xs font-medium text-on-surface-variant text-left whitespace-pre-line leading-relaxed max-w-3xl mx-auto print:text-slate-800 print:text-[12px]">
                           {row.commonContent}
                         </div>
                       </div>
                       
-                      {classId && isPrivileged && (
+                      {canEditPlan && (
                         <div className="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity print:hidden">
                           <span className="p-1.5 bg-primary/10 text-primary rounded-lg border border-primary/20 flex items-center justify-center">
-                            <Edit2 className="w-3 h-3" />
+                            <Edit2 className="w-3 h-3" aria-hidden="true" />
                           </span>
                         </div>
                       )}
@@ -888,21 +1007,21 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
                       return (
                         <td
                           key={day}
-                          onClick={() => classId && isPrivileged && handleEditCell(row.id, day as any)}
+                          onClick={() => canEditPlan && handleEditCell(row.id, day as any)}
                           className={cn(
-                            "px-3 py-3 border-l border-outline-variant/30 dark:border-slate-800/60 print:border-slate-900 align-top relative group min-w-[140px] transition-all",
-                            classId && isPrivileged ? "cursor-pointer hover:bg-primary/5 dark:hover:bg-slate-800/30" : ""
+                            "px-3 py-3 border-l border-outline-variant/30 print:border-slate-900 align-top relative group min-w-[140px] transition-colors",
+                            canEditPlan ? "cursor-pointer hover:bg-primary/5" : ""
                           )}
                         >
                           <div className="flex flex-col justify-between h-full min-h-[75px] text-left">
-                            <p className="text-xs font-semibold text-on-surface dark:text-slate-200 whitespace-pre-line leading-relaxed print:text-[12px] print:text-slate-900">
+                            <p className="text-xs font-semibold text-on-surface whitespace-pre-line leading-relaxed print:text-[12px] print:text-slate-900">
                               {text}
                             </p>
 
-                            {classId && isPrivileged && (
+                            {canEditPlan && (
                               <div className="flex justify-end opacity-0 group-hover:opacity-100 transition-opacity mt-2 print:hidden">
                                 <span className="p-1 bg-primary/10 text-primary rounded-lg border border-primary/20 flex items-center justify-center">
-                                  <Edit2 className="w-3 h-3" />
+                                  <Edit2 className="w-3 h-3" aria-hidden="true" />
                                 </span>
                               </div>
                             )}
@@ -926,14 +1045,14 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
             <span className="uppercase text-[12px]">NGƯỜI LẬP</span>
             <span className="text-[12px] font-normal text-slate-500 italic mt-0.5">(Ký, ghi rõ họ tên)</span>
             <div className="h-16"></div> {/* Khoảng trống cho chữ ký */}
-            <span className="text-[12px] font-bold mt-2">{user?.full_name || "Lê Thị Chung"}</span>
+            <span className="text-[12px] font-bold mt-2">{user?.full_name || "Giáo viên phụ trách"}</span>
           </div>
           
           <div className="w-1/2 flex flex-col items-center">
             <span className="uppercase text-[12px]">NGƯỜI DUYỆT</span>
             <span className="text-[12px] font-normal text-slate-500 italic mt-0.5">(Ký, ghi rõ họ tên)</span>
             <div className="h-16"></div>
-            <span className="text-[12px] font-bold mt-2">{approverName || "Hiệu Trưởng Nguyễn Thị Thu"}</span>
+            <span className="text-[12px] font-bold mt-2">{approverName || defaultApprover}</span>
           </div>
         </div>
       </div>
@@ -951,6 +1070,22 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
           await handleCloneLastWeek(true);
         }}
         onClose={() => setShowCloneConfirm(false)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingNavAction)}
+        title="Bạn có thay đổi chưa lưu"
+        message="Nếu chuyển sang tuần hoặc lớp học khác ngay lúc này, các nội dung vừa chỉnh sửa sẽ bị mất. Bạn có muốn tiếp tục?"
+        confirmText="Bỏ thay đổi & Chuyển"
+        cancelText="Ở lại lưu"
+        variant="warning"
+        onConfirm={() => {
+          const action = pendingNavAction;
+          setPendingNavAction(null);
+          setIsDirty(false);
+          action?.();
+        }}
+        onClose={() => setPendingNavAction(null)}
       />
     </div>
   );
