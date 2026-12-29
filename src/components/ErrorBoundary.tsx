@@ -51,8 +51,9 @@ export class ErrorBoundary extends Component<Props, State> {
             
             <div className="flex justify-center gap-3 mb-6">
               <button
+                type="button"
                 onClick={this.handleReset}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-all shadow-sm hover:shadow cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary/90 transition-[background-color,box-shadow] shadow-sm hover:shadow cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 Tải lại trang
@@ -60,8 +61,9 @@ export class ErrorBoundary extends Component<Props, State> {
               
               {this.state.error && (
                 <button
+                  type="button"
                   onClick={this.toggleDetails}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-outline-variant hover:bg-surface-container rounded-xl font-semibold text-sm text-on-surface-variant transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-outline-variant hover:bg-surface-container rounded-xl font-semibold text-sm text-on-surface-variant transition-colors cursor-pointer"
                 >
                   {this.state.showDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   Chi tiết lỗi

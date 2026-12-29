@@ -845,7 +845,12 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
           <tbody>
             <tr>
               <td className="w-1/2 p-3 align-top border-r border-slate-900">
-                <div className="font-extrabold text-[12px] uppercase">TRƯỜNG MẦM NON DORAEMON</div>
+                <div className="font-extrabold text-[12px] uppercase">
+                  {(schoolInfo?.name || 'TRƯỜNG MẦM NON DORAEMON').toUpperCase()}
+                </div>
+                {schoolInfo?.address && (
+                  <div className="text-[11px] text-slate-700 mt-0.5">{schoolInfo.address}</div>
+                )}
                 <div className="text-[12px] font-semibold mt-1">Khối: {getGradeLevelName()} - Lớp: {getClassName()}</div>
               </td>
               <td className="w-1/2 p-3 align-top text-center">
@@ -950,8 +955,8 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
             </div>
           </div>
 
-          {/* Desktop Table View (hidden md:block) */}
-          <div className="hidden md:block overflow-x-auto max-h-[700px] overflow-y-auto relative bg-surface dark:bg-slate-900 border border-outline-variant/40 rounded-[28px] print:border-slate-900 print:rounded-none shadow-xs">
+          {/* Desktop Table View (hidden md:block, always visible when printing) */}
+          <div className="hidden md:block print:block overflow-x-auto max-h-[700px] overflow-y-auto print:max-h-none print:overflow-visible relative bg-surface dark:bg-slate-900 border border-outline-variant/40 rounded-[28px] print:border-slate-900 print:rounded-none shadow-xs print:shadow-none">
           <table className="w-full text-left text-sm border-collapse min-w-[900px] print:text-[12px] print:text-slate-900">
             <thead>
               <tr className="bg-slate-100 dark:bg-slate-800 border-b border-outline-variant/60 dark:border-slate-700 print:bg-white print:border-slate-900">

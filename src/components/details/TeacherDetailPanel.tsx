@@ -167,11 +167,19 @@ export const TeacherDetailPanel: React.FC<TeacherDetailPanelProps> = ({
     <div className="flex flex-col h-full bg-surface-container-low select-none">
       
       {/* ═══ DETAIL HEADER ═══ */}
-      <div className="px-6 py-5 bg-white border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
+      <div className="px-6 py-5 bg-surface border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
           <div className="w-28 h-28 bg-primary/10 rounded-full overflow-hidden border-2 border-primary/20 p-0.5 shrink-0 shadow-inner flex items-center justify-center">
             {teacher.avatar_url ? (
-              <img src={teacher.avatar_url} alt={teacher.full_name} className="w-full h-full rounded-full object-cover" />
+              <img
+                src={teacher.avatar_url}
+                alt={teacher.full_name}
+                width={112}
+                height={112}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full rounded-full object-cover"
+              />
             ) : (
               <div className="w-full h-full rounded-full bg-primary/20 flex items-center justify-center text-[36px] font-black text-primary font-playfair">
                 {getInitials(teacher.full_name)}
@@ -226,29 +234,33 @@ export const TeacherDetailPanel: React.FC<TeacherDetailPanelProps> = ({
         {/* Actions */}
         <div className="flex items-center gap-1.5">
           <Button
+            type="button"
             onClick={handleEdit}
             variant="outline"
             size="sm"
-            className="rounded-xl w-8 p-0 cursor-pointer"
+            className="rounded-xl w-9 p-0 cursor-pointer"
             title="Chỉnh sửa nhân sự"
+            aria-label="Chỉnh sửa nhân sự"
           >
-            <Edit2 className="w-3.5 h-3.5" />
+            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
           </Button>
           <Button
+            type="button"
             onClick={() => setIsDeleteDialogOpen(true)}
             variant="outline"
             size="sm"
-            className="rounded-xl w-8 p-0 border-red-200 hover:bg-red-50 hover:border-red-300 text-red-600 cursor-pointer"
+            className="rounded-xl w-9 p-0 border-red-200 hover:bg-red-50 hover:border-red-300 text-red-600 cursor-pointer"
             title="Xóa nhân sự"
+            aria-label="Xóa nhân sự"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
           </Button>
         </div>
       </div>
 
       {/* ═══ CONTENT ═══ */}
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="space-y-6 bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
+        <div className="space-y-6 bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
           <div>
             <h4 className="text-[13px] font-extrabold text-primary uppercase tracking-wider border-b border-outline-variant/20 pb-2 mb-3">Lý lịch nhân sự</h4>
             <div className="grid grid-cols-2 gap-y-4 gap-x-6 text-[13.5px]">

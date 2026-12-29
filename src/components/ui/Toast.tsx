@@ -24,7 +24,7 @@ export const Toast: React.FC<ToastItem> = ({ id, message, type, description }) =
     <div
       className={cn(
         "flex gap-3 w-full max-w-sm p-4 border rounded-2xl shadow-lg backdrop-blur-md",
-        "animate-slide-up transition-all duration-300",
+        "animate-slide-up transition-[transform,opacity,box-shadow] duration-300",
         borderColors[type]
       )}
       role="alert"
@@ -58,7 +58,7 @@ export const ToastContainer: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[9999] flex flex-col gap-3 sm:w-full sm:max-w-sm pointer-events-none"
+      className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[9999] flex flex-col gap-3 sm:w-full sm:max-w-sm pointer-events-none print:hidden"
     >
       {toasts.map((toast) => (
         <div key={toast.id} className="pointer-events-auto">

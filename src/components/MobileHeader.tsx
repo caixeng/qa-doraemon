@@ -46,6 +46,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               alt="Logo Trường Mầm Non Doraemon"
               width={32}
               height={32}
+              decoding="async"
               className="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20 shrink-0 shadow-2xs"
             />
             <div className="min-w-0">

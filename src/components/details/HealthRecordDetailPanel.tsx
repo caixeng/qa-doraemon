@@ -171,7 +171,7 @@ export const HealthRecordDetailPanel: React.FC<HealthRecordDetailPanelProps> = (
   return (
     <div className="flex flex-col h-full bg-surface-container-low select-none">
       {/* Header */}
-      <div className="px-6 py-5 bg-white border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
+      <div className="px-6 py-5 bg-surface border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-red-50 text-red-500 rounded-2xl border border-red-100 flex items-center justify-center shrink-0">
             <Heart className="w-6 h-6" />
@@ -198,7 +198,7 @@ export const HealthRecordDetailPanel: React.FC<HealthRecordDetailPanelProps> = (
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {/* Latest Parameters Grid */}
-        <div className="grid grid-cols-3 gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-outline-variant/40 shadow-2xs">
+        <div className="grid grid-cols-3 gap-4 bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-2xs">
           <div className="p-3 rounded-xl bg-blue-500/10 dark:bg-blue-500/15 border border-blue-500/20 dark:border-blue-500/30 flex items-center gap-3">
             <Ruler className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
             <div>
@@ -252,7 +252,7 @@ export const HealthRecordDetailPanel: React.FC<HealthRecordDetailPanelProps> = (
 
         {/* Growth Chart */}
         {rawRecords.length > 0 ? (
-          <div className="bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-2xs space-y-4">
+          <div className="bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-2xs space-y-4">
             <h3 className="text-xs font-extrabold text-primary flex items-center gap-1.5 uppercase tracking-wider">
               <TrendingUp className="w-4 h-4 text-primary" />
               Biểu đồ phát triển thể chất
@@ -278,7 +278,7 @@ export const HealthRecordDetailPanel: React.FC<HealthRecordDetailPanelProps> = (
         ) : null}
 
         {/* Lịch sử khám sức khỏe */}
-        <div className="bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-2xs space-y-4">
+        <div className="bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-2xs space-y-4">
           <h3 className="text-xs font-extrabold text-primary uppercase tracking-wider">Lịch sử lượt khám sức khỏe</h3>
           
           {isLoadingRecords ? (
@@ -296,7 +296,7 @@ export const HealthRecordDetailPanel: React.FC<HealthRecordDetailPanelProps> = (
               {records.map((rec: any) => (
                 <div
                   key={rec.id}
-                  className="p-4 rounded-xl border border-outline-variant/20 bg-slate-50/50 hover:bg-slate-50 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4 shadow-2xs"
+                  className="p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-4 shadow-2xs"
                 >
                   <div className="space-y-2 text-xs">
                     <div className="flex items-center gap-2">
@@ -349,19 +349,25 @@ export const HealthRecordDetailPanel: React.FC<HealthRecordDetailPanelProps> = (
                   {!readOnly && (
                     <div className="flex items-center gap-1.5 self-end sm:self-start select-none">
                       <button
+                        type="button"
                         onClick={() => handleEditRecord(rec)}
-                        className="p-1.5 hover:bg-white rounded-lg text-on-surface-variant hover:text-on-surface transition-all cursor-pointer border border-outline-variant/30 bg-white/50"
+                        aria-label="Sửa lượt khám"
+                        title="Sửa lượt khám"
+                        className="p-2 hover:bg-surface rounded-lg text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer border border-outline-variant/30 bg-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => {
                           setSelectedRecord(rec);
                           setIsDeleteDialogOpen(true);
                         }}
-                        className="p-1.5 hover:bg-red-50 rounded-lg text-on-surface-variant hover:text-red-600 transition-all cursor-pointer border border-red-100 bg-white/50"
+                        aria-label="Xóa lượt khám"
+                        title="Xóa lượt khám"
+                        className="p-2 hover:bg-rose-500/10 rounded-lg text-on-surface-variant hover:text-rose-600 transition-colors cursor-pointer border border-rose-500/20 bg-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   )}

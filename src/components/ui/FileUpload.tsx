@@ -106,7 +106,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         onDrop={handleDrop}
         onClick={() => !isUploading && fileInputRef.current?.click()}
         className={cn(
-          "relative flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-6 transition-all duration-200 cursor-pointer min-h-[140px]",
+          "relative flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-6 transition-colors duration-200 cursor-pointer min-h-[140px]",
           isDragActive 
             ? "border-primary bg-primary/5" 
             : "border-outline-variant hover:border-outline hover:bg-surface-container-low/30",
@@ -133,7 +133,15 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           <div className="flex items-center gap-4 w-full">
             {isImage ? (
               <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-outline-variant bg-surface shrink-0">
-                <img src={value} alt="Preview" className="w-full h-full object-cover" />
+                <img
+                  src={value}
+                  alt="Preview"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
               </div>
             ) : (
               <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">

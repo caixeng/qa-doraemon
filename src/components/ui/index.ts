@@ -38,5 +38,6 @@ export { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 export { MobileFilterToggle } from "./MobileFilterToggle";
 export { PageHeader, type PageHeaderProps } from "./PageHeader";
 export { FilterToolbar, type FilterToolbarProps } from "./FilterToolbar";
+export { PrintPortal, type PrintPortalProps } from "./PrintPortal";
 
 

@@ -428,7 +428,7 @@ export const TeacherForm: React.FC<TeacherFormProps> = ({
                     className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-primary border-primary text-on-primary shadow-sm'
-                        : 'bg-white border-outline-variant/50 text-on-surface-variant hover:border-outline hover:text-on-surface'
+                        : 'bg-surface border-outline-variant/50 text-on-surface-variant hover:border-outline hover:text-on-surface'
                     }`}
                   >
                     {c.name}

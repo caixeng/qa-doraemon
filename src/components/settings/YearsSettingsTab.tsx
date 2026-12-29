@@ -171,7 +171,7 @@ export const YearsSettingsTab: React.FC<YearsSettingsTabProps> = ({
       </div>
 
       <Table
-        className="rounded-2xl border border-outline-variant/30 overflow-hidden bg-white"
+        className="rounded-2xl border border-outline-variant/30 overflow-hidden bg-surface"
         columns={[
           {
             key: 'name',

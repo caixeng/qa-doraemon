@@ -19,6 +19,14 @@ const sizeStyles: Record<NonNullable<AvatarProps["size"]>, string> = {
   xl: "w-16 h-16 text-[20px]",
 };
 
+const sizePx: Record<NonNullable<AvatarProps["size"]>, number> = {
+  xs: 24,
+  sm: 32,
+  md: 40,
+  lg: 48,
+  xl: 64,
+};
+
 const statusSizeStyles: Record<NonNullable<AvatarProps["size"]>, string> = {
   xs: "w-2 h-2 border",
   sm: "w-2.5 h-2.5 border-[1.5px]",
@@ -85,6 +93,10 @@ export function Avatar({
         <img
           src={src}
           alt={alt || name}
+          width={sizePx[size]}
+          height={sizePx[size]}
+          loading="lazy"
+          decoding="async"
           onError={() => setImgError(true)}
           className={cn(
             "object-cover",

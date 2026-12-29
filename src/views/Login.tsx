@@ -142,15 +142,17 @@ export function Login() {
 
       {/* ─── LEFT COLUMN: BRANDING & FEATURES (Hidden on Mobile) ─── */}
       <div className="hidden lg:flex w-1/2 flex-col justify-between relative overflow-hidden bg-surface-container-low/40 border-r border-outline-variant p-12 xl:p-16">
-        {/* Accents phát sáng nền */}
-        <div className="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-primary/10 blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-sky-400/10 blur-[100px] pointer-events-none" />
+        {/* Soft radial gradient background (GPU-light, no heavy blur filter) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_90%_10%,color-mix(in_srgb,var(--color-primary)_14%,transparent)_0%,transparent_55%),radial-gradient(circle_at_10%_90%,rgba(56,189,248,0.12)_0%,transparent_50%)]"
+        />
         
         {/* Top Branding Header */}
         <div className="relative z-10 flex items-center gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-outline-variant bg-surface p-1.5 shadow-xs">
             {!logoError ? (
-              <img src={schoolLogo} alt="Logo Trường Mầm Non Doraemon" width={40} height={40} onError={() => setLogoError(true)} className="h-full w-full object-contain rounded-lg" />
+              <img src={schoolLogo} alt="Logo Trường Mầm Non Doraemon" width={40} height={40} decoding="async" onError={() => setLogoError(true)} className="h-full w-full object-contain rounded-lg" />
             ) : (
               <GraduationCap className="w-6 h-6 text-primary" aria-hidden="true" />
             )}
