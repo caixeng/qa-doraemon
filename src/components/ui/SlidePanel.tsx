@@ -13,6 +13,25 @@ const TAB_LENGTH = 148;        // px fixed tab length (vertical)
 const TAB_GAP = 3;             // px gap between adjacent tabs
 const MIN_PANEL_WIDTH = 400;   // minimum panel width in px
 const SWIPE_THRESHOLD = 100;   // px to trigger swipe-to-close
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function useIsMobileScreen(): boolean {
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(max-width: 767px)');
+    const onChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    setIsMobile(mql.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  return isMobile;
+}
 
 // ─── Resize Handle ───────────────────────────────────────────────────────────
 
@@ -68,21 +87,23 @@ const PanelTitleBar: React.FC<PanelTitleBarProps> = ({ panel, onClose, panelWidt
       <div className="flex items-center gap-1">
         {onToggleMaximize && (
           <button
+            type="button"
             onClick={onToggleMaximize}
             className="slide-panel-title-btn"
             aria-label={isMaximized ? 'Thu nhỏ' : 'Phóng to'}
             title={isMaximized ? 'Thu nhỏ' : 'Phóng to'}
           >
-            {isMaximized ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {isMaximized ? <Minimize2 size={14} aria-hidden="true" /> : <Maximize2 size={14} aria-hidden="true" />}
           </button>
         )}
         <button
+          type="button"
           onClick={onClose}
           className="slide-panel-title-btn slide-panel-title-btn-close"
-          aria-label="Đóng"
+          aria-label="Đóng panel"
           title="Đóng (Esc)"
         >
-          <X size={15} strokeWidth={2.5} />
+          <X size={15} strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -158,8 +179,8 @@ const SlidePanelItem: React.FC<SlidePanelItemProps> = ({
     touchStartRef.current = null;
   }, [swipeOffset, onClose]);
 
-  // Check if mobile screen (< 768px)
-  const isMobileScreen = typeof window !== 'undefined' && window.innerWidth < 768;
+  // Reactive mobile screen detection (< 768px)
+  const isMobileScreen = useIsMobileScreen();
 
   // Compute width style: on mobile it must be 100% full width
   const initialWidth = isMobileScreen
@@ -296,53 +317,64 @@ const PanelTabsOverlay: React.FC<PanelTabsOverlayProps> = ({ panels, sidebarWidt
               zIndex: 45 + panels.length + index + 1,
             }}
           >
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!isTopPanel) {
-                  onFocus(panel.id);
-                }
-              }}
+            <div
               className={`group flex flex-col items-center gap-1.5 pt-2.5 pb-2
                 rounded-l-xl border border-r-0
-                transition-all duration-200
+                transition-colors duration-200
                 ${isTopPanel
                   ? 'bg-primary text-white border-primary shadow-xl shadow-primary/30'
-                  : 'bg-surface border-outline-variant text-on-surface-variant hover:bg-primary-container hover:text-primary hover:border-primary/50 shadow-sm cursor-pointer'
+                  : 'bg-surface border-outline-variant text-on-surface-variant hover:bg-primary-container hover:text-primary hover:border-primary/50 shadow-sm'
                 }`}
               style={{ width: `${TAB_WIDTH}px`, height: `${TAB_LENGTH}px` }}
-              title={panel.title || 'Panel'}
             >
-              {/* Icon */}
-              <span className={`flex-shrink-0 w-4 h-4 flex items-center justify-center ${isTopPanel
-                ? 'text-white/80'
-                : 'text-on-surface-variant/60'
-                }`}>
-                {panel.icon || <FileText size={14} />}
-              </span>
-
-              {/* Title */}
-              <span
-                className="flex-1 min-h-0 overflow-hidden text-xs font-semibold whitespace-nowrap"
-                style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', textOverflow: 'ellipsis' }}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!isTopPanel) {
+                    onFocus(panel.id);
+                  }
+                }}
+                className={`flex flex-col items-center gap-1.5 flex-1 min-h-0 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70 rounded-t-lg ${
+                  !isTopPanel ? 'cursor-pointer' : 'cursor-default'
+                }`}
+                title={panel.title || 'Panel'}
+                aria-label={`Chuyển đến panel ${panel.title || 'Chi tiết'}`}
               >
-                {displayTitle}
-              </span>
-
-              {/* Close button */}
-              {isTopPanel && (
-                <span
-                  onClick={(e) => { e.stopPropagation(); onClose(panel.id); }}
-                  className="flex-shrink-0 w-5 h-5 flex items-center justify-center
-                    rounded-full
-                    text-white/80 hover:text-white hover:bg-primary/20
-                    transition-all duration-150 cursor-pointer"
-                  title="Đóng"
-                >
-                  <X size={12} strokeWidth={2.5} />
+                {/* Icon */}
+                <span className={`flex-shrink-0 w-4 h-4 flex items-center justify-center ${isTopPanel
+                  ? 'text-white/80'
+                  : 'text-on-surface-variant/60'
+                  }`} aria-hidden="true">
+                  {panel.icon || <FileText size={14} />}
                 </span>
+
+                {/* Title */}
+                <span
+                  className="flex-1 min-h-0 overflow-hidden text-xs font-semibold whitespace-nowrap"
+                  style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', textOverflow: 'ellipsis' }}
+                >
+                  {displayTitle}
+                </span>
+              </button>
+
+              {/* Close button (sibling, never nested inside button) */}
+              {isTopPanel && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onClose(panel.id); }}
+                  className="flex-shrink-0 w-6 h-6 flex items-center justify-center
+                    rounded-full
+                    text-white/85 hover:text-white hover:bg-white/20
+                    transition-colors duration-150 cursor-pointer
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  aria-label="Đóng panel"
+                  title="Đóng panel"
+                >
+                  <X size={12} strokeWidth={2.5} aria-hidden="true" />
+                </button>
               )}
-            </button>
+            </div>
           </div>
         );
       })}
@@ -358,6 +390,7 @@ const PanelTabsOverlay: React.FC<PanelTabsOverlayProps> = ({ panels, sidebarWidt
           }}
         >
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onCloseAll();
@@ -368,9 +401,11 @@ const PanelTabsOverlay: React.FC<PanelTabsOverlayProps> = ({ panels, sidebarWidt
               text-error
               hover:bg-error/10 hover:text-error
               shadow-lg shadow-black/5
-              transition-all duration-200"
+              transition-colors duration-200 cursor-pointer
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/40"
             style={{ width: `${TAB_WIDTH}px` }}
             title="Đóng tất cả panel"
+            aria-label="Đóng tất cả panel"
           >
             <Layers size={14} className="flex-shrink-0" />
             <span 
@@ -442,18 +477,53 @@ export const SlidePanelContainer: React.FC<SlidePanelContainerProps> = ({ isSide
     focusPanel(id);
   }, [focusPanel, isTopPanelLocked, closePanel]);
 
-  // Keyboard: Escape to close
+  // Keyboard: Escape to close & Tab focus trap (yields to top-level Modal/BottomSheet)
   useEffect(() => {
     if (!hasOpenPanels) return;
-    const handleEscapeKey = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('[data-overlay-modal="true"]')) {
+        return;
+      }
+
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         guardedClose();
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const activeDialog = panelViewportRef.current?.querySelector<HTMLElement>(
+          '[role="dialog"][aria-modal="true"]'
+        );
+        if (!activeDialog) return;
+
+        const focusable = Array.from(
+          activeDialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (!active || !activeDialog.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+
+        if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
-    window.addEventListener('keydown', handleEscapeKey, { capture: true });
-    return () => window.removeEventListener('keydown', handleEscapeKey, { capture: true });
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
   }, [hasOpenPanels, guardedClose]);
 
   // Focus management

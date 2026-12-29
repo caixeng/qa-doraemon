@@ -15,7 +15,8 @@ import {
   type TableColumn,
   ExcelImportModal,
   MobileFilterToggle,
-  Avatar
+  Avatar,
+  ConfirmDialog,
 } from "../components/ui";
 import { cn } from "../lib/utils";
 import { useStudents, type StudentWithRelations } from "../hooks/useStudents";
@@ -39,6 +40,8 @@ export function Students() {
     selectedKeys,
     setSelectedKeys,
     isBulkUpdating,
+    bulkConfirmDialog,
+    closeBulkConfirmDialog,
     isImportOpen,
     setIsImportOpen,
     studentsData,
@@ -544,7 +547,7 @@ export function Students() {
       {/* Main Student List — Full Width Layout */}
       <div className="bg-surface rounded-2xl border border-outline-variant/30 shadow-xs overflow-hidden flex flex-col min-h-[400px]">
         {/* Main Table Area */}
-        <div className="bg-white flex-1 overflow-hidden">
+        <div className="bg-surface flex-1 overflow-hidden">
           {isLoading ? (
             <div className="p-8 space-y-6">
               {[...Array(6)].map((_, i) => (
@@ -649,6 +652,20 @@ export function Students() {
         title="Nhập danh sách học sinh từ Excel"
         templateType="students"
         onImport={handleImportExcel}
+      />
+
+      {/* Bulk action confirmation dialog */}
+      <ConfirmDialog
+        open={Boolean(bulkConfirmDialog?.open)}
+        title={bulkConfirmDialog?.title || ''}
+        message={bulkConfirmDialog?.message || ''}
+        confirmText={bulkConfirmDialog?.confirmText || 'Xác nhận'}
+        variant={bulkConfirmDialog?.variant || 'info'}
+        isConfirming={isBulkUpdating}
+        onConfirm={async () => {
+          await bulkConfirmDialog?.onConfirm();
+        }}
+        onClose={closeBulkConfirmDialog}
       />
     </div>
   );

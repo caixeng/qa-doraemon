@@ -19,9 +19,9 @@ export interface SelectProps
 }
 
 const sizeStyles = {
-  sm: "h-8 md:h-9 text-[13px] pl-3 pr-8",
-  md: "h-8 md:h-10 text-[14px] pl-3 pr-9",
-  lg: "h-9 md:h-12 text-[15px] pl-4 pr-10",
+  sm: "h-10 md:h-9 text-[14px] md:text-[13px] pl-3 pr-8",
+  md: "h-11 md:h-10 text-base md:text-[14px] pl-3 pr-9",
+  lg: "h-12 text-base md:text-[15px] pl-4 pr-10",
 };
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
@@ -64,9 +64,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
-              "w-full rounded-md border bg-surface-container-lowest font-inter",
+              "w-full rounded-xl border bg-surface-container-lowest font-inter",
               "text-on-surface appearance-none cursor-pointer",
-              "transition-all duration-200",
+              "transition-colors duration-200",
               "focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20",
               sizeStyles[selectSize],
               error

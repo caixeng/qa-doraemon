@@ -2,6 +2,19 @@ import React, { useRef, useId } from 'react';
 import { Calendar } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
+function safeShowPicker(el: HTMLInputElement | null) {
+  if (!el) return;
+  try {
+    if (typeof el.showPicker === 'function') {
+      el.showPicker();
+      return;
+    }
+  } catch {
+    // Some browsers throw when showPicker() is blocked or unsupported
+  }
+  el.focus();
+}
+
 export interface DatePickerProps {
   mode?: 'single' | 'range' | 'month';
   value: Date | null | { start: Date | null; end: Date | null } | string;
@@ -38,15 +51,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const helperId = `${defaultId}-helper`;
   const groupLabelId = `${defaultId}-group-label`;
 
-  const handleIconClick = () => {
-    if (disabled) return;
-    if (mode === 'range') {
-      startRef.current?.showPicker();
-    } else {
-      inputRef.current?.showPicker();
-    }
-  };
-
   const handleSingleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     onChange(val ? new Date(val) : null);
@@ -60,7 +64,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const handleRangeChange = (type: 'start' | 'end', val: string) => {
     const currentRange = (value as { start: Date | null; end: Date | null }) || { start: null, end: null };
     const dateVal = val ? new Date(val) : null;
-    
+
     if (type === 'start') {
       onChange({ ...currentRange, start: dateVal });
     } else {
@@ -85,9 +89,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   };
 
   return (
-    <div className={cn("flex flex-col gap-1.5 select-none", className)}>
-      {label && (
-        mode === 'range' ? (
+    <div className={cn('flex flex-col gap-1.5 select-none', className)}>
+      {label &&
+        (mode === 'range' ? (
           <span id={groupLabelId} className="text-[13px] font-semibold text-on-surface tracking-[0.01em]">
             {label}
           </span>
@@ -95,13 +99,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           <label htmlFor={inputId} className="text-[13px] font-semibold text-on-surface tracking-[0.01em]">
             {label}
           </label>
-        )
-      )}
+        ))}
 
       {mode === 'range' ? (
-        <div 
-          className="flex items-center gap-2" 
-          role="group" 
+        <div
+          className="flex items-center gap-2"
+          role="group"
           aria-labelledby={label ? groupLabelId : undefined}
         >
           {/* Start Date */}
@@ -116,21 +119,25 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               value={formatDateString((value as any)?.start)}
               onChange={(e) => handleRangeChange('start', e.target.value)}
               aria-invalid={!!error}
-              aria-describedby={error ? errorId : (helperText ? helperId : undefined)}
+              aria-describedby={error ? errorId : helperText ? helperId : undefined}
               aria-label="Ngày bắt đầu"
               className={cn(
-                "w-full rounded-xl border bg-surface-container-lowest font-inter text-[11px] sm:text-[12.5px] font-semibold h-8.5 sm:h-9 px-1.5 sm:px-2.5 pl-7 sm:pl-8.5 text-on-surface",
-                "focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all",
-                error ? "border-error" : "border-outline-variant hover:border-outline",
-                disabled && "opacity-50 cursor-not-allowed bg-surface-container"
+                'w-full rounded-xl border bg-surface-container-lowest font-inter text-[13px] font-semibold h-11 md:h-10 px-2.5 pl-9 text-on-surface',
+                'focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors',
+                error ? 'border-error' : 'border-outline-variant hover:border-outline',
+                disabled && 'opacity-50 cursor-not-allowed bg-surface-container'
               )}
             />
-            <span 
-              onClick={handleIconClick}
-              className="absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant cursor-pointer"
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              disabled={disabled}
+              onClick={() => !disabled && safeShowPicker(startRef.current)}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant cursor-pointer disabled:cursor-not-allowed"
             >
-              <Calendar className="w-3.5 h-3.5" />
-            </span>
+              <Calendar className="w-4 h-4" />
+            </button>
           </div>
 
           <span className="text-xs text-on-surface-variant font-medium">đến</span>
@@ -142,26 +149,30 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               id={endInputId}
               ref={endRef}
               disabled={disabled}
-              min={minDate ? minDate : ((value as any)?.start ? formatDateString((value as any).start) : undefined)}
+              min={minDate ? minDate : (value as any)?.start ? formatDateString((value as any).start) : undefined}
               max={maxDate}
               value={formatDateString((value as any)?.end)}
               onChange={(e) => handleRangeChange('end', e.target.value)}
               aria-invalid={!!error}
-              aria-describedby={error ? errorId : (helperText ? helperId : undefined)}
+              aria-describedby={error ? errorId : helperText ? helperId : undefined}
               aria-label="Ngày kết thúc"
               className={cn(
-                "w-full rounded-xl border bg-surface-container-lowest font-inter text-[11px] sm:text-[12.5px] font-semibold h-8.5 sm:h-9 px-1.5 sm:px-2.5 pl-7 sm:pl-8.5 text-on-surface",
-                "focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all",
-                error ? "border-error" : "border-outline-variant hover:border-outline",
-                disabled && "opacity-50 cursor-not-allowed bg-surface-container"
+                'w-full rounded-xl border bg-surface-container-lowest font-inter text-[13px] font-semibold h-11 md:h-10 px-2.5 pl-9 text-on-surface',
+                'focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors',
+                error ? 'border-error' : 'border-outline-variant hover:border-outline',
+                disabled && 'opacity-50 cursor-not-allowed bg-surface-container'
               )}
             />
-            <span 
-              onClick={() => !disabled && endRef.current?.showPicker()}
-              className="absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant cursor-pointer"
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              disabled={disabled}
+              onClick={() => !disabled && safeShowPicker(endRef.current)}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant cursor-pointer disabled:cursor-not-allowed"
             >
-              <Calendar className="w-3.5 h-3.5" />
-            </span>
+              <Calendar className="w-4 h-4" />
+            </button>
           </div>
         </div>
       ) : mode === 'month' ? (
@@ -175,30 +186,33 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             max={maxDate}
             value={formatMonthString(value)}
             onChange={handleMonthChange}
-            onClick={() => !disabled && inputRef.current?.showPicker()}
+            onClick={() => !disabled && safeShowPicker(inputRef.current)}
             aria-invalid={!!error}
-            aria-describedby={error ? errorId : (helperText ? helperId : undefined)}
+            aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
-              "peer absolute inset-0 w-full h-full opacity-0",
-              disabled ? "cursor-not-allowed" : "cursor-pointer"
+              'peer absolute inset-0 w-full h-full opacity-0',
+              disabled ? 'cursor-not-allowed' : 'cursor-pointer'
             )}
           />
           <div
             aria-hidden="true"
             className={cn(
-              "w-full rounded-xl border bg-surface-container-lowest font-inter text-[11px] sm:text-[12.5px] font-semibold h-8.5 sm:h-9 px-1.5 sm:px-2.5 pl-7 sm:pl-8.5 text-on-surface",
-              "flex items-center pointer-events-none",
-              "peer-focus:border-primary peer-focus:ring-2 peer-focus:ring-primary/20 transition-all",
-              error ? "border-error" : "border-outline-variant",
-              disabled && "opacity-50 bg-surface-container"
+              'w-full rounded-xl border bg-surface-container-lowest font-inter text-[13px] font-semibold h-11 md:h-10 px-2.5 pl-9 text-on-surface',
+              'flex items-center pointer-events-none',
+              'peer-focus:border-primary peer-focus:ring-2 peer-focus:ring-primary/20 transition-colors',
+              error ? 'border-error' : 'border-outline-variant',
+              disabled && 'opacity-50 bg-surface-container'
             )}
           >
             {formatMonthString(value)
               ? `Tháng ${formatMonthString(value).split('-')[1]}/${formatMonthString(value).split('-')[0]}`
               : 'Chọn tháng'}
           </div>
-          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">
-            <Calendar className="w-3.5 h-3.5" />
+          <span
+            aria-hidden="true"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"
+          >
+            <Calendar className="w-4 h-4" />
           </span>
         </div>
       ) : (
@@ -213,20 +227,24 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             value={formatDateString(value)}
             onChange={handleSingleChange}
             aria-invalid={!!error}
-            aria-describedby={error ? errorId : (helperText ? helperId : undefined)}
+            aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
-              "w-full rounded-xl border bg-surface-container-lowest font-inter text-[10px] sm:text-[12.5px] font-bold h-8 sm:h-9 pr-0.5 pl-5.5 sm:pl-8 text-on-surface",
-              "focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all",
-              error ? "border-error" : "border-outline-variant hover:border-outline",
-              disabled && "opacity-50 cursor-not-allowed bg-surface-container"
+              'w-full rounded-xl border bg-surface-container-lowest font-inter text-[13px] font-semibold h-11 md:h-10 pr-2.5 pl-9 text-on-surface',
+              'focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors',
+              error ? 'border-error' : 'border-outline-variant hover:border-outline',
+              disabled && 'opacity-50 cursor-not-allowed bg-surface-container'
             )}
           />
-          <span
-            onClick={handleIconClick}
-            className="absolute left-1.5 top-1/2 -translate-y-1/2 text-on-surface-variant cursor-pointer"
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            disabled={disabled}
+            onClick={() => !disabled && safeShowPicker(inputRef.current)}
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant cursor-pointer disabled:cursor-not-allowed"
           >
-            <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          </span>
+            <Calendar className="w-4 h-4" />
+          </button>
         </div>
       )}
 

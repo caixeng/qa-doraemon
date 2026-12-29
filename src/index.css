@@ -557,15 +557,28 @@ body.slide-panel-open {
   }
 }
 
-/* Accessibility: prefers-reduced-motion */
+/* Accessibility: prefers-reduced-motion (selective — keeps brief state feedback while suppressing continuous/spatial motion) */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration:        0.01ms !important;
-    animation-iteration-count: 1      !important;
-    transition-duration:       0.01ms !important;
-    scroll-behavior:           auto   !important;
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .animate-ping,
+  .animate-pulse,
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-slide-down {
+    animation: none !important;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [role="tab"] {
+    transition-duration: 80ms !important;
   }
 }
 

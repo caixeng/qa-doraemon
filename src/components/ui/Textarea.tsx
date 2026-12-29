@@ -75,9 +75,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           defaultValue={defaultValue}
           className={cn(
             // Base
-            "w-full rounded-xl border bg-surface-container-lowest font-inter p-2 md:p-3 text-sm min-h-[70px] md:min-h-[100px] resize-y",
+            "w-full rounded-xl border bg-surface-container-lowest font-inter p-3 text-base md:text-sm min-h-[70px] md:min-h-[100px] resize-y",
             "text-on-surface placeholder:text-on-surface-variant/60",
-            "transition-all duration-200",
+            "transition-colors duration-200",
             // Focus
             "focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20",
             // States

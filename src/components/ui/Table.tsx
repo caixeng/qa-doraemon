@@ -169,17 +169,31 @@ export function Table<T>({
                 style={col.width ? { width: col.width } : undefined}
                 className={cn(
                   "px-2 py-2 md:px-4 md:py-3 text-[12px] md:text-[12.5px] font-extrabold text-on-surface-variant uppercase tracking-[0.06em] sticky top-0 z-10 bg-surface-container shadow-[0_1px_0_0_var(--color-outline-variant)]",
-                  alignClass(col.align),
-                  col.sortable && "cursor-pointer select-none hover:text-on-surface"
+                  alignClass(col.align)
                 )}
-                onClick={col.sortable ? () => handleSort(col.key) : undefined}
-                aria-sort={sortCol === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+                aria-sort={
+                  col.sortable
+                    ? sortCol === col.key
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                    : undefined
+                }
                 scope="col"
               >
-                <span className="inline-flex items-center gap-1 md:gap-1.5">
-                  {col.header}
-                  {col.sortable && (
-                    <span className="text-on-surface-variant/60">
+                {col.sortable ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSort(col.key)}
+                    className={cn(
+                      "inline-flex items-center gap-1 md:gap-1.5 uppercase tracking-[0.06em] font-extrabold select-none cursor-pointer",
+                      "text-inherit hover:text-on-surface transition-colors rounded-md px-1 -mx-1 py-0.5",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    )}
+                  >
+                    <span>{col.header}</span>
+                    <span className="text-on-surface-variant/60" aria-hidden="true">
                       {sortCol === col.key ? (
                         sortDir === "asc" ? (
                           <ArrowUp className="w-3 h-3 md:w-3.5 md:h-3.5" />
@@ -190,8 +204,12 @@ export function Table<T>({
                         <ArrowUpDown className="w-3 h-3 md:w-3.5 md:h-3.5" />
                       )}
                     </span>
-                  )}
-                </span>
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1 md:gap-1.5">
+                    {col.header}
+                  </span>
+                )}
               </th>
             ))}
           </tr>
@@ -227,9 +245,24 @@ export function Table<T>({
                 <tr
                   key={key}
                   onClick={() => onRowClick?.(row)}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (e) => {
+                          if (
+                            e.target === e.currentTarget &&
+                            (e.key === "Enter" || e.key === " ")
+                          ) {
+                            e.preventDefault();
+                            onRowClick(row);
+                          }
+                        }
+                      : undefined
+                  }
                   className={cn(
                     "border-b border-outline-variant/30 transition-colors last:border-0",
-                    onRowClick && "cursor-pointer",
+                    onRowClick &&
+                      "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
                     isSelected
                       ? "bg-primary-container/30"
                       : "hover:bg-surface-container/50"

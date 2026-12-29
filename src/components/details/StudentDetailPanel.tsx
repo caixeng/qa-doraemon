@@ -339,24 +339,28 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
         {/* Actions */}
         <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={handleEdit}
-            className="w-8 h-8 border border-outline-variant/60 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+            className="h-10 w-10 md:h-9 md:w-9 border border-outline-variant/60 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             title="Chỉnh sửa hồ sơ"
+            aria-label="Chỉnh sửa hồ sơ"
           >
-            <Edit2 className="w-3.5 h-3.5" />
+            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
           <button
+            type="button"
             onClick={() => setIsDeleteDialogOpen(true)}
-            className="w-8 h-8 border border-rose-200 rounded-xl flex items-center justify-center text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition-colors cursor-pointer"
+            className="h-10 w-10 md:h-9 md:w-9 border border-rose-200 rounded-xl flex items-center justify-center text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             title="Xóa học sinh"
+            aria-label="Xóa học sinh"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* ═══ TABS ═══ */}
-      <div className="flex px-4 border-b border-outline-variant/20 bg-white shrink-0">
+      <div className="flex px-4 border-b border-outline-variant/20 bg-surface shrink-0">
         {[
           { id: 'profile', label: 'Hồ sơ', icon: User },
           { id: 'health', label: 'Y tế & Sức khỏe', icon: HeartPulse },
@@ -364,6 +368,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
         ].map(tab => (
           <button
             key={tab.id}
+            type="button"
             onClick={() => setActiveTab(tab.id as any)}
             className={cn(
               "flex-1 flex items-center justify-center gap-1.5 py-3 text-[13px] font-bold border-b-2 transition-colors cursor-pointer",
@@ -372,7 +377,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                 : "border-b-transparent text-on-surface-variant hover:bg-surface-container-low/50"
             )}
           >
-            <tab.icon className="w-4 h-4" />
+            <tab.icon className="w-4 h-4" aria-hidden="true" />
             {tab.label}
           </button>
         ))}

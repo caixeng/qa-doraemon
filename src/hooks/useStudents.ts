@@ -20,6 +20,15 @@ export interface ExcelStudentRow {
   [header: string]: string | number | undefined;
 }
 
+export interface BulkConfirmDialogState {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmText: string;
+  variant: 'info' | 'warning' | 'danger';
+  onConfirm: () => Promise<void>;
+}
+
 
 export function useStudents() {
   const queryClient = useQueryClient();
@@ -43,6 +52,8 @@ export function useStudents() {
   // Selection state for Bulk Actions
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [isBulkUpdating, setIsBulkUpdating] = useState(false);
+  const [bulkConfirmDialog, setBulkConfirmDialog] = useState<BulkConfirmDialogState | null>(null);
+  const closeBulkConfirmDialog = () => setBulkConfirmDialog(null);
 
   // Import modal state
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -322,74 +333,82 @@ export function useStudents() {
         statusLabel = newStatus;
     }
 
-    if (!window.confirm(`Bạn có chắc chắn muốn chuyển trạng thái của ${selectedKeys.size} học sinh sang "${statusLabel}"?`)) {
-      return;
-    }
+    const ids = Array.from(selectedKeys);
+    setBulkConfirmDialog({
+      open: true,
+      title: 'Xác nhận chuyển trạng thái',
+      message: `Bạn có chắc chắn muốn chuyển trạng thái của ${ids.length} học sinh sang "${statusLabel}"?`,
+      confirmText: 'Chuyển trạng thái',
+      variant: 'warning',
+      onConfirm: async () => {
+        setIsBulkUpdating(true);
+        try {
+          const updatePayload = {
+            status: statusValue,
+            target_school_year: targetSchoolYearValue,
+          };
 
-    setIsBulkUpdating(true);
-    try {
-      const ids = Array.from(selectedKeys);
-      const updatePayload = {
-        status: statusValue,
-        target_school_year: targetSchoolYearValue,
-      };
+          const { error } = await supabase
+            .from('students')
+            .update(updatePayload as never)
+            .in('id', ids);
 
-      const { error } = await supabase
-        .from('students')
-        .update(updatePayload as never)
-        .in('id', ids);
+          if (error) throw error;
 
-      if (error) throw error;
-
-      toast.success(`Đã chuyển trạng thái thành công cho ${ids.length} học sinh sang "${statusLabel}"!`);
-      setSelectedKeys(new Set());
-      queryClient.invalidateQueries({ queryKey: ['students-list'] });
-      queryClient.invalidateQueries({ queryKey: ['students-list-counts'] });
-    } catch (err: unknown) {
-      console.error(err);
-      const message = err instanceof Error ? err.message : 'Lỗi hệ thống';
-      toast.error('Có lỗi xảy ra: ' + message);
-    } finally {
-      setIsBulkUpdating(false);
-    }
+          toast.success(`Đã chuyển trạng thái thành công cho ${ids.length} học sinh sang "${statusLabel}"!`);
+          setSelectedKeys(new Set());
+          queryClient.invalidateQueries({ queryKey: ['students-list'] });
+          queryClient.invalidateQueries({ queryKey: ['students-list-counts'] });
+        } catch (err: unknown) {
+          console.error(err);
+          const message = err instanceof Error ? err.message : 'Lỗi hệ thống';
+          toast.error('Có lỗi xảy ra: ' + message);
+        } finally {
+          setIsBulkUpdating(false);
+          setBulkConfirmDialog(null);
+        }
+      },
+    });
   };
 
   const handleBulkClassAssign = async (classId: string, className: string) => {
     if (selectedKeys.size === 0) return;
 
-    if (
-      !window.confirm(
-        `Bạn có chắc chắn muốn xếp ${selectedKeys.size} học sinh đã chọn vào lớp "${className}"?\nHành động này cũng sẽ tự động chuyển trạng thái học sinh sang "Đang học".`
-      )
-    ) {
-      return;
-    }
+    const ids = Array.from(selectedKeys);
+    setBulkConfirmDialog({
+      open: true,
+      title: 'Xác nhận xếp lớp',
+      message: `Bạn có chắc chắn muốn xếp ${ids.length} học sinh đã chọn vào lớp "${className}"? Hành động này cũng sẽ tự động chuyển trạng thái học sinh sang "Đang học".`,
+      confirmText: 'Xếp lớp',
+      variant: 'info',
+      onConfirm: async () => {
+        setIsBulkUpdating(true);
+        try {
+          const { error } = await supabase
+            .from('students')
+            .update({
+              class_id: classId,
+              status: 'active',
+              target_school_year: null,
+            } as never)
+            .in('id', ids);
 
-    setIsBulkUpdating(true);
-    try {
-      const ids = Array.from(selectedKeys);
-      const { error } = await supabase
-        .from('students')
-        .update({
-          class_id: classId,
-          status: 'active',
-          target_school_year: null,
-        } as never)
-        .in('id', ids);
+          if (error) throw error;
 
-      if (error) throw error;
-
-      toast.success(`Đã xếp lớp thành công cho ${ids.length} học sinh vào lớp "${className}"!`);
-      setSelectedKeys(new Set());
-      queryClient.invalidateQueries({ queryKey: ['students-list'] });
-      queryClient.invalidateQueries({ queryKey: ['students-list-counts'] });
-    } catch (err: unknown) {
-      console.error(err);
-      const message = err instanceof Error ? err.message : 'Lỗi hệ thống';
-      toast.error('Có lỗi xảy ra khi xếp lớp: ' + message);
-    } finally {
-      setIsBulkUpdating(false);
-    }
+          toast.success(`Đã xếp lớp thành công cho ${ids.length} học sinh vào lớp "${className}"!`);
+          setSelectedKeys(new Set());
+          queryClient.invalidateQueries({ queryKey: ['students-list'] });
+          queryClient.invalidateQueries({ queryKey: ['students-list-counts'] });
+        } catch (err: unknown) {
+          console.error(err);
+          const message = err instanceof Error ? err.message : 'Lỗi hệ thống';
+          toast.error('Có lỗi xảy ra khi xếp lớp: ' + message);
+        } finally {
+          setIsBulkUpdating(false);
+          setBulkConfirmDialog(null);
+        }
+      },
+    });
   };
 
   const isFetchingMore = isFetching && studentsData.length < totalCount && pageSize > 25;
@@ -694,6 +713,8 @@ export function useStudents() {
     selectedKeys,
     setSelectedKeys,
     isBulkUpdating,
+    bulkConfirmDialog,
+    closeBulkConfirmDialog,
     isImportOpen,
     setIsImportOpen,
     studentsData,

@@ -1,8 +1,11 @@
-import { useEffect, useCallback, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export interface ModalProps {
   open: boolean;
@@ -33,55 +36,74 @@ export function Modal({
   showCloseButton = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        e.stopPropagation();
+        onCloseRef.current();
         return;
       }
-      // Focus trap
+
       if (e.key === "Tab" && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
         );
         if (focusable.length === 0) return;
+
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        const active = document.activeElement as HTMLElement | null;
+
+        if (!active || !dialogRef.current.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+
+        if (e.shiftKey && active === first) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && active === last) {
           e.preventDefault();
           first.focus();
         }
       }
-    },
-    [onClose]
-  );
+    };
 
-  useEffect(() => {
-    if (open) {
-      document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-      // Auto-focus first focusable element
-      requestAnimationFrame(() => {
-        const el = dialogRef.current?.querySelector<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        el?.focus();
-      });
-    }
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    const rafId = requestAnimationFrame(() => {
+      const el = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      el?.focus();
+    });
+
     return () => {
+      cancelAnimationFrame(rafId);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
+      previousFocusRef.current?.focus();
+      previousFocusRef.current = null;
     };
-  }, [open, handleKeyDown]);
+  }, [open]);
 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div
+          data-overlay-modal="true"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+        >
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -98,7 +120,8 @@ export function Modal({
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-label={title}
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={!title ? "Hộp thoại" : undefined}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -112,25 +135,29 @@ export function Modal({
           >
             {/* Header */}
             {(title || showCloseButton) && (
-              <div className="flex items-center justify-between px-6 pt-5 pb-4 shrink-0">
+              <div className="flex items-center justify-between gap-3 px-6 pt-5 pb-4 shrink-0">
                 {title && (
-                  <h2 className="text-[18px] font-bold font-playfair text-on-surface leading-snug">
+                  <h2
+                    id={titleId}
+                    className="text-[18px] font-bold font-playfair text-on-surface leading-snug"
+                  >
                     {title}
                   </h2>
                 )}
                 {showCloseButton && (
                   <button
+                    type="button"
                     onClick={onClose}
                     className={cn(
-                      "w-8 h-8 rounded-lg flex items-center justify-center",
+                      "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 cursor-pointer",
                       "text-on-surface-variant hover:text-on-surface",
                       "hover:bg-surface-container-high transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                       !title && "ml-auto"
                     )}
-                    aria-label="Đóng"
+                    aria-label="Đóng hộp thoại"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>

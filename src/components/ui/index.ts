@@ -36,5 +36,7 @@ export { Checkbox } from "./Checkbox";
 export { Dropdown, type DropdownItem } from "./Dropdown";
 export { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 export { MobileFilterToggle } from "./MobileFilterToggle";
+export { PageHeader, type PageHeaderProps } from "./PageHeader";
+export { FilterToolbar, type FilterToolbarProps } from "./FilterToolbar";
 
 
