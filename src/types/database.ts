@@ -294,6 +294,7 @@ export interface StudentRow {
   priority_note: string | null;
   registration_date: string | null;
   target_school_year: string | null;
+  is_active?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -316,6 +317,7 @@ export interface StudentInsert {
   priority_note?: string | null;
   registration_date?: string | null;
   target_school_year?: string | null;
+  is_active?: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -338,6 +340,7 @@ export interface StudentUpdate {
   priority_note?: string | null;
   registration_date?: string | null;
   target_school_year?: string | null;
+  is_active?: boolean;
   updated_at?: string;
 }
 
