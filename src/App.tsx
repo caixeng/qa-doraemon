@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'motion/react';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute, RoleGuard } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -55,7 +56,8 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
         <QueryClientProvider client={queryClient}>
           <PresenceProvider>
             <SlidePanelProvider>
@@ -209,6 +211,7 @@ export default function App() {
           </PresenceProvider>
         </QueryClientProvider>
       </ThemeProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

@@ -388,15 +388,18 @@ export function Nutrition({ classId }: { classId?: string }) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 bg-surface border border-outline-variant/40 rounded-2xl p-2.5 md:p-4 print:hidden shadow-xs">
         <div className="flex items-center gap-1.5 md:gap-2 overflow-x-auto">
           <button
+            type="button"
             onClick={handlePrevWeek}
-            className="shrink-0 p-2 hover:bg-surface-container-high/60 rounded-xl text-on-surface transition-all cursor-pointer border border-outline-variant/30"
+            aria-label="Tuần trước"
+            className="shrink-0 min-h-10 min-w-10 flex items-center justify-center hover:bg-surface-container-high/60 rounded-xl text-on-surface transition-colors cursor-pointer border border-outline-variant/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <button
+            type="button"
             onClick={handleToday}
-            className="shrink-0 px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-xs font-bold text-on-surface rounded-xl transition-all cursor-pointer"
+            className="shrink-0 px-3 min-h-10 bg-surface-container hover:bg-surface-container-high text-xs font-bold text-on-surface rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             Tuần Này
           </button>
@@ -406,10 +409,12 @@ export function Nutrition({ classId }: { classId?: string }) {
           </span>
 
           <button
+            type="button"
             onClick={handleNextWeek}
-            className="shrink-0 p-2 hover:bg-surface-container-high/60 rounded-xl text-on-surface transition-all cursor-pointer border border-outline-variant/30"
+            aria-label="Tuần sau"
+            className="shrink-0 min-h-10 min-w-10 flex items-center justify-center hover:bg-surface-container-high/60 rounded-xl text-on-surface transition-colors cursor-pointer border border-outline-variant/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calendar, Coffee, UtensilsCrossed, Apple, Info, Flame } from 'lucide-react';
+import { Calendar, Coffee, UtensilsCrossed, Apple, Info, Flame, Lightbulb } from 'lucide-react';
 import { 
   Input, 
   Select, 
@@ -250,8 +250,9 @@ export const MealPlanForm: React.FC<MealPlanFormProps> = ({
           {/* Quick Suggestions Section */}
           {SUGGESTIONS[selectedMealType] && (
             <div className="bg-surface-container-low border border-outline-variant/30 rounded-xl p-3">
-              <span className="text-[12px] font-bold text-on-surface-variant uppercase tracking-wider block mb-2">
-                💡 Nhấp chọn nhanh món ăn gợi ý:
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">
+                <Lightbulb className="w-3.5 h-3.5 text-warning shrink-0" aria-hidden="true" />
+                <span>Nhấp chọn nhanh món ăn gợi ý:</span>
               </span>
               <div className="flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto pr-1">
                 {SUGGESTIONS[selectedMealType].map((suggestion) => (
@@ -259,7 +260,7 @@ export const MealPlanForm: React.FC<MealPlanFormProps> = ({
                     key={suggestion}
                     type="button"
                     onClick={() => handleAddSuggestion(suggestion)}
-                    className="px-2.5 py-1 text-xs bg-white hover:bg-primary-container hover:text-primary border border-outline-variant/50 hover:border-primary/30 rounded-lg text-on-surface-variant transition-all cursor-pointer font-medium shadow-2xs"
+                    className="px-2.5 py-1.5 text-xs bg-surface hover:bg-primary-container hover:text-primary border border-outline-variant/50 hover:border-primary/30 rounded-lg text-on-surface-variant transition-colors cursor-pointer font-medium shadow-2xs"
                   >
                     + {suggestion}
                   </button>

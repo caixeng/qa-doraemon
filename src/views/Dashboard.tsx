@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import {
-  MoreVertical,
   Users,
   UserPlus,
   UserCheck,
@@ -325,9 +324,6 @@ export function Dashboard() {
         <div className="col-span-12 lg:col-span-8 bg-surface-container-lowest border border-outline-variant/35 rounded-2xl md:rounded-[32px] p-3 md:p-6 shadow-sm flex flex-col justify-start gap-4">
           <div className="flex justify-between items-center">
             <h3 className="text-[14px] md:text-[20px] font-bold italic font-playfair text-on-surface">Phân bổ học sinh theo Lớp</h3>
-            <button type="button" className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors cursor-pointer">
-              <MoreVertical className="w-5 h-5" />
-            </button>
           </div>
 
           {/* Custom Bar Chart View */}
