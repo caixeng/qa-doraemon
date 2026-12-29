@@ -38,7 +38,7 @@ const TeacherAttendanceNotePanelContent: React.FC<TeacherAttendanceNotePanelCont
     <div className="p-6 space-y-5 select-none flex flex-col h-full justify-between">
       <div className="space-y-5">
         <div className="flex items-center gap-3 bg-surface-container-low p-3 rounded-2xl">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold font-playfair text-primary">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold font-inter text-primary">
             {getInitials(teacher.full_name)}
           </div>
           <div>
@@ -270,10 +270,10 @@ export function TeacherAttendance() {
       render: (row) => (
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full overflow-hidden border border-outline-variant/45 shrink-0 bg-primary/5 flex items-center justify-center">
-            <span className="text-[12px] font-bold text-primary font-playfair">{getInitials(row.full_name)}</span>
+            <span className="text-[12px] font-bold text-primary font-inter">{getInitials(row.full_name)}</span>
           </div>
           <div className="min-w-0">
-            <h4 className="text-[14.5px] font-bold font-playfair text-on-surface truncate leading-tight">{row.full_name}</h4>
+            <h4 className="text-[14.5px] font-bold font-inter text-on-surface truncate leading-tight">{row.full_name}</h4>
             {row.job_title && (
               <p className="text-[12px] font-semibold text-on-surface-variant/60 uppercase tracking-widest mt-0.5">{row.job_title}</p>
             )}
@@ -422,29 +422,29 @@ export function TeacherAttendance() {
 
       {/* Statistics Cards */}
       <div className="flex gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-3 lg:grid-cols-6 md:gap-4 md:overflow-visible mb-4 md:mb-8">
-        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface md:rounded-2xl md:border md:border-outline-variant/65 md:border-l-4 md:border-l-slate-500 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
-          <span className="text-[12px] md:text-[12px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">Tổng số GV</span>
-          <span className="text-[15px] md:text-[28px] font-black font-playfair text-slate-900 dark:text-slate-50 md:mt-1 leading-none">{totalTeachers}</span>
+        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface md:rounded-2xl md:border md:border-outline-variant/70 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant whitespace-nowrap">Tổng số GV</span>
+          <span className="text-[16px] md:text-[26px] font-extrabold font-inter tabular-nums text-on-surface md:mt-1 leading-none">{totalTeachers}</span>
         </div>
-        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface md:rounded-2xl md:border md:border-outline-variant/65 md:border-l-4 md:border-l-emerald-500 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
-          <span className="text-[12px] md:text-[12px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 whitespace-nowrap">Đi làm cả ngày</span>
-          <span className="text-[15px] md:text-[28px] font-black font-playfair text-emerald-600 dark:text-emerald-400 md:mt-1 leading-none">{fullDayCount}</span>
+        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-emerald-50/40 dark:md:bg-emerald-950/20 md:rounded-2xl md:border md:border-emerald-200/70 dark:md:border-emerald-800/40 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 whitespace-nowrap">Đi làm cả ngày</span>
+          <span className="text-[16px] md:text-[26px] font-extrabold font-inter tabular-nums text-emerald-600 dark:text-emerald-400 md:mt-1 leading-none">{fullDayCount}</span>
         </div>
-        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface md:rounded-2xl md:border md:border-outline-variant/65 md:border-l-4 md:border-l-amber-500 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
-          <span className="text-[12px] md:text-[12px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 whitespace-nowrap">Đi làm 1 buổi/giờ</span>
-          <span className="text-[15px] md:text-[28px] font-black font-playfair text-amber-600 dark:text-amber-450 md:mt-1 leading-none">{partialCount}</span>
+        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-amber-50/40 dark:md:bg-amber-950/20 md:rounded-2xl md:border md:border-amber-200/70 dark:md:border-amber-800/40 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 whitespace-nowrap">Đi làm 1 buổi/giờ</span>
+          <span className="text-[16px] md:text-[26px] font-extrabold font-inter tabular-nums text-amber-600 dark:text-amber-400 md:mt-1 leading-none">{partialCount}</span>
         </div>
-        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface md:rounded-2xl md:border md:border-outline-variant/65 md:border-l-4 md:border-l-purple-500 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
-          <span className="text-[12px] md:text-[12px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400 whitespace-nowrap">Vắng có phép</span>
-          <span className="text-[15px] md:text-[28px] font-black font-playfair text-purple-600 dark:text-purple-450 md:mt-1 leading-none">{excusedCount}</span>
+        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-purple-50/40 dark:md:bg-purple-950/20 md:rounded-2xl md:border md:border-purple-200/70 dark:md:border-purple-800/40 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 whitespace-nowrap">Vắng có phép</span>
+          <span className="text-[16px] md:text-[26px] font-extrabold font-inter tabular-nums text-purple-600 dark:text-purple-400 md:mt-1 leading-none">{excusedCount}</span>
         </div>
-        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface md:rounded-2xl md:border md:border-outline-variant/65 md:border-l-4 md:border-l-rose-500 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
-          <span className="text-[12px] md:text-[12px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-400 whitespace-nowrap">Vắng không phép</span>
-          <span className="text-[15px] md:text-[28px] font-black font-playfair text-rose-600 dark:text-rose-450 md:mt-1 leading-none">{unexcusedCount}</span>
+        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-rose-50/40 dark:md:bg-rose-950/20 md:rounded-2xl md:border md:border-rose-200/70 dark:md:border-rose-800/40 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 whitespace-nowrap">Vắng không phép</span>
+          <span className="text-[16px] md:text-[26px] font-extrabold font-inter tabular-nums text-rose-600 dark:text-rose-400 md:mt-1 leading-none">{unexcusedCount}</span>
         </div>
-        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface md:rounded-2xl md:border md:border-outline-variant/65 md:border-l-4 md:border-l-slate-400 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
-          <span className="text-[12px] md:text-[12px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">Chưa điểm danh</span>
-          <span className="text-[15px] md:text-[28px] font-black font-playfair text-slate-600 dark:text-slate-400 md:mt-1 leading-none">{unmarkedCount}</span>
+        <div className="shrink-0 flex flex-col items-center gap-0.5 px-3 py-1 md:items-stretch md:px-4 md:py-4 md:bg-surface-container-low md:rounded-2xl md:border md:border-outline-variant/65 md:shadow-2xs md:flex-col md:justify-between md:min-h-[92px]">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant whitespace-nowrap">Chưa điểm danh</span>
+          <span className="text-[16px] md:text-[26px] font-extrabold font-inter tabular-nums text-on-surface-variant md:mt-1 leading-none">{unmarkedCount}</span>
         </div>
       </div>
 
@@ -480,7 +480,7 @@ export function TeacherAttendance() {
                   avatar: (
                     <Avatar
                       name={row.full_name}
-                      className="w-10 h-10 rounded-full ring-2 ring-primary/20 shrink-0 font-playfair"
+                      className="w-10 h-10 rounded-full ring-2 ring-primary/20 shrink-0 font-inter"
                     />
                   ),
                   badge: statusLabel ? (

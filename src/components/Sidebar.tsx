@@ -7,7 +7,13 @@ import { cn } from "../lib/utils";
 import { useAuthStore } from "../stores/authStore";
 import { api } from "../lib/api";
 import schoolLogo from "../assets/logo.jpg";
-import { mainNavItems, bottomNavItems, type NavItem } from "../config/navigation";
+import {
+  navGroups,
+  bottomNavItems,
+  SIDEBAR_COLLAPSED_WIDTH,
+  SIDEBAR_EXPANDED_WIDTH,
+  type NavItem,
+} from "../config/navigation";
 
 /* ── Types ─────────────────────────────────────────── */
 
@@ -18,7 +24,7 @@ export interface SidebarUser {
 }
 
 export interface SidebarProps {
-  user: SidebarUser;
+  user?: SidebarUser;
   collapsed: boolean;
   onToggleCollapse: () => void;
   onLogout?: () => void;
@@ -41,8 +47,8 @@ function SidebarNavItem({
       end={item.to === "/"}
       className={({ isActive }) =>
         cn(
-          "group relative flex items-center rounded-xl transition-all duration-200",
-          collapsed ? "justify-center mx-1 px-0 py-2.5" : "gap-3 mx-2 px-4 py-2.5",
+          "group relative flex items-center rounded-xl transition-colors duration-200",
+          collapsed ? "justify-center mx-1 px-0 py-2.5" : "gap-3 mx-2 px-3.5 py-2.5",
           isActive
             ? "bg-primary text-on-primary shadow-sm shadow-primary/25"
             : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
@@ -76,9 +82,9 @@ function SidebarNavItem({
           {item.badge && (
             <span
               className={cn(
-                "text-[12px] font-bold rounded-full leading-none",
+                "text-[11px] font-bold rounded-full leading-none tabular-nums",
                 collapsed
-                  ? "absolute -top-0.5 -right-0.5 w-4 h-4 flex items-center justify-center bg-error text-on-error"
+                  ? "absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 flex items-center justify-center bg-error text-on-error"
                   : "px-2 py-0.5 bg-error text-on-error"
               )}
             >
@@ -116,23 +122,34 @@ function SidebarContent({
   const { user: currentUser } = useAuthStore();
   const userRole = currentUser?.role;
 
-  const filteredMainNav = mainNavItems.filter(
-    (item) => !item.roles || (userRole && item.roles.includes(userRole))
-  );
+  const isAllowed = (item: NavItem) =>
+    !item.roles || (userRole && item.roles.includes(userRole));
 
-  // Query unread notification count for badge
+  const visibleGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(isAllowed),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  // Query unread notification count for badge (shared cache with AppLayout/MobileHeader)
   const { data: unreadCountRes } = useQuery({
-    queryKey: ['sidebar-unread-count', currentUser?.school_id],
-    queryFn: () => api.count('notifications', { filters: { is_read: false, school_id: currentUser?.school_id } }),
+    queryKey: ["sidebar-unread-count", currentUser?.school_id],
+    queryFn: () =>
+      api.count("notifications", {
+        filters: { is_read: false, school_id: currentUser?.school_id },
+      }),
     enabled: !!currentUser?.school_id,
     refetchInterval: 30_000,
   });
   const unreadCount = unreadCountRes?.data || 0;
 
   const filteredBottomNav = bottomNavItems
-    .filter((item) => !item.roles || (userRole && item.roles.includes(userRole)))
+    .filter(isAllowed)
     .map((item) =>
-      item.to === '/notifications' ? { ...item, badge: unreadCount > 0 ? unreadCount : undefined } : item
+      item.to === "/notifications"
+        ? { ...item, badge: unreadCount > 0 ? unreadCount : undefined }
+        : item
     );
 
   return (
@@ -149,12 +166,14 @@ function SidebarContent({
             {!logoError ? (
               <img
                 src={schoolLogo}
-                alt="Doraemon School Logo"
+                alt="Logo Trường Mầm Non Doraemon"
+                width={40}
+                height={40}
                 onError={() => setLogoError(true)}
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center">
+              <div className="w-full h-full bg-primary flex items-center justify-center">
                 <School className="w-5 h-5 text-on-primary" />
               </div>
             )}
@@ -168,10 +187,10 @@ function SidebarContent({
                 transition={{ duration: 0.2 }}
                 className="min-w-0 overflow-hidden"
               >
-                <h1 className="text-[17px] font-bold italic font-playfair leading-tight text-on-surface truncate">
+                <div className="text-[17px] font-bold italic font-playfair leading-tight text-on-surface truncate">
                   Doraemon
-                </h1>
-                <p className="text-[12px] font-medium tracking-[0.04em] text-on-surface-variant truncate">
+                </div>
+                <p className="text-[12px] font-medium tracking-[0.03em] text-on-surface-variant truncate">
                   Trường Mầm Non
                 </p>
               </motion.div>
@@ -180,15 +199,31 @@ function SidebarContent({
         </div>
       </div>
 
-      {/* ── Main navigation ───────────────── */}
-      <nav className="flex-1 flex flex-col gap-0.5 px-2 overflow-y-auto overflow-x-hidden py-2">
-        {filteredMainNav.map((item) => (
-          <SidebarNavItem key={item.to} item={item} collapsed={collapsed} />
+      {/* ── Main navigation (3 preschool domain groups) ── */}
+      <nav
+        aria-label="Điều hướng chính"
+        className="flex-1 flex flex-col gap-3 px-2 overflow-y-auto overflow-x-hidden py-2"
+      >
+        {visibleGroups.map((group, groupIdx) => (
+          <div key={group.id} className="flex flex-col gap-0.5">
+            {!collapsed ? (
+              <div className="px-4 pt-1 pb-1 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant/75 select-none">
+                {group.title}
+              </div>
+            ) : (
+              groupIdx > 0 && (
+                <div className="mx-3 my-1 border-t border-outline-variant/40" />
+              )
+            )}
+            {group.items.map((item) => (
+              <SidebarNavItem key={item.to} item={item} collapsed={collapsed} />
+            ))}
+          </div>
         ))}
       </nav>
 
       {/* ── Bottom section ────────────────── */}
-      <div className="shrink-0 px-2 flex flex-col gap-0.5 py-2 border-t border-outline-variant/30 mx-3">
+      <div className="shrink-0 px-2 flex flex-col gap-0.5 py-2 border-t border-outline-variant/40 mx-2">
         {filteredBottomNav.map((item) => (
           <SidebarNavItem key={item.to} item={item} collapsed={collapsed} />
         ))}
@@ -197,9 +232,10 @@ function SidebarContent({
       {/* ── Collapse toggle (desktop) ─────── */}
       <div className="shrink-0 px-3 pb-3 hidden md:block">
         <button
+          type="button"
           onClick={onToggleCollapse}
           className={cn(
-            "w-full flex items-center justify-center p-2 rounded-xl",
+            "w-full flex items-center justify-center p-2 rounded-xl cursor-pointer",
             "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface",
             "transition-colors duration-200"
           )}
@@ -207,7 +243,7 @@ function SidebarContent({
         >
           <motion.div
             animate={{ rotate: collapsed ? 180 : 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.25 }}
           >
             <ChevronLeft className="w-4 h-4" />
           </motion.div>
@@ -231,14 +267,13 @@ function SidebarContent({
 
 /* ── Sidebar (exported) ───────────────────────────── */
 
-export function Sidebar({
-  collapsed,
-  onToggleCollapse,
-}: SidebarProps) {
+export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
   return (
     <motion.aside
-      animate={{ width: collapsed ? 64 : 280 }}
-      transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+      animate={{
+        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_EXPANDED_WIDTH,
+      }}
+      transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
       className={cn(
         "fixed left-0 top-0 h-full z-40",
         "bg-surface-container border-r border-outline-variant",

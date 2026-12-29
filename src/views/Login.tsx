@@ -1,31 +1,30 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Eye, 
-  EyeOff, 
-  LogIn, 
-  GraduationCap, 
-  User, 
-  Lock, 
-  Users, 
-  Utensils, 
-  Calendar, 
+import {
+  Eye,
+  EyeOff,
+  LogIn,
+  GraduationCap,
+  User,
+  Lock,
+  Users,
+  Utensils,
+  Calendar,
   HeartHandshake,
   LoaderCircle,
   Sun,
   Moon,
-  Check
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../stores/authStore';
-import { useTheme, PRIMARY_COLORS } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { cn } from '../lib/utils';
 import schoolLogo from '../assets/logo.jpg';
 
 export function Login() {
   const navigate = useNavigate();
   const { setUser, setAccessToken, setLoading, setError, error } = useAuthStore();
-  const { theme, setTheme, primaryColor, setPrimaryColor } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -114,57 +113,29 @@ export function Login() {
   return (
     <div className="flex h-full w-full bg-background font-sans text-on-surface relative overflow-hidden select-none transition-colors duration-300">
       
-      {/* ─── THEME & COLOR SELECTOR (Top Right Floating Bar) ─── */}
-      <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50 flex items-center gap-3 bg-surface/90 backdrop-blur-md px-3.5 py-2 rounded-full border border-outline-variant shadow-lg transition-all">
-        {/* Primary Color Swatches */}
-        <div className="flex items-center gap-1.5 border-r border-outline-variant/60 pr-2.5">
-          {PRIMARY_COLORS.map(({ id, name, hex }) => {
-            const active = primaryColor === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setPrimaryColor(id)}
-                title={name}
-                className={cn(
-                  'grid h-4.5 w-4.5 place-items-center rounded-full transition-transform hover:scale-110 cursor-pointer',
-                  active && 'scale-110'
-                )}
-                style={{
-                  background: hex,
-                  ...(active
-                    ? { boxShadow: `0 0 0 2px var(--color-surface, #fff), 0 0 0 3.5px ${hex}` }
-                    : {})
-                }}
-              >
-                {active && <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Theme Light / Dark Switcher */}
-        <div className="flex items-center gap-1">
-          {[
-            { value: 'light' as const, icon: Sun, title: 'Giao diện Sáng' },
-            { value: 'dark' as const, icon: Moon, title: 'Giao diện Tối' },
-          ].map(({ value, icon: Icon, title }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setTheme(value)}
-              className={cn(
-                'p-1.5 rounded-lg transition-all cursor-pointer',
-                theme === value
-                  ? 'bg-primary text-on-primary shadow-xs font-bold'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
-              )}
-              title={title}
-            >
-              <Icon size={14} />
-            </button>
-          ))}
-        </div>
+      {/* ─── THEME SWITCHER (Top Right Minimal Bar) ─── */}
+      <div className="absolute top-4 right-4 md:top-6 md:right-6 z-50 flex items-center gap-1 bg-surface/90 backdrop-blur-md p-1.5 rounded-full border border-outline-variant shadow-sm transition-colors">
+        {[
+          { value: 'light' as const, icon: Sun, title: 'Giao diện Sáng' },
+          { value: 'dark' as const, icon: Moon, title: 'Giao diện Tối' },
+        ].map(({ value, icon: Icon, title }) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setTheme(value)}
+            aria-label={title}
+            aria-pressed={theme === value}
+            className={cn(
+              'min-h-9 min-w-9 flex items-center justify-center rounded-full transition-colors cursor-pointer',
+              theme === value
+                ? 'bg-primary text-on-primary shadow-xs font-bold'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+            )}
+            title={title}
+          >
+            <Icon size={15} />
+          </button>
+        ))}
       </div>
 
       {/* ─── LEFT COLUMN: BRANDING & FEATURES (Hidden on Mobile) ─── */}
@@ -194,9 +165,9 @@ export function Login() {
 
         {/* Hero Content */}
         <div className="relative z-10 my-auto max-w-xl">
-          <h1 className="text-4xl xl:text-5.5xl font-black leading-[1.15] tracking-tight text-on-surface font-playfair">
+          <h1 className="text-4xl xl:text-5xl font-bold italic leading-[1.15] tracking-tight text-on-surface font-playfair">
             Ươm mầm <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-sky-500">
+            <span className="text-primary">
               tương lai hạnh phúc.
             </span>
           </h1>
@@ -207,7 +178,7 @@ export function Login() {
           {/* Feature List */}
           <div className="mt-10 space-y-3.5">
             {/* Feature 1 */}
-            <div className="flex items-center gap-4 p-4.5 rounded-2xl bg-surface/70 border border-outline-variant/60 backdrop-blur-md hover:bg-surface transition-all duration-300 shadow-3xs">
+            <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface/85 border border-outline-variant/60 hover:bg-surface transition-colors duration-200 shadow-2xs">
               <div className="text-primary flex-shrink-0 bg-primary/10 p-2.5 rounded-xl">
                 <Users className="w-5 h-5" />
               </div>
@@ -218,7 +189,7 @@ export function Login() {
             </div>
 
             {/* Feature 2 */}
-            <div className="flex items-center gap-4 p-4.5 rounded-2xl bg-surface/70 border border-outline-variant/60 backdrop-blur-md hover:bg-surface transition-all duration-300 shadow-3xs">
+            <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface/85 border border-outline-variant/60 hover:bg-surface transition-colors duration-200 shadow-2xs">
               <div className="text-primary flex-shrink-0 bg-primary/10 p-2.5 rounded-xl">
                 <Utensils className="w-5 h-5" />
               </div>
@@ -229,7 +200,7 @@ export function Login() {
             </div>
 
             {/* Feature 3 */}
-            <div className="flex items-center gap-4 p-4.5 rounded-2xl bg-surface/70 border border-outline-variant/60 backdrop-blur-md hover:bg-surface transition-all duration-300 shadow-3xs">
+            <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface/85 border border-outline-variant/60 hover:bg-surface transition-colors duration-200 shadow-2xs">
               <div className="text-primary flex-shrink-0 bg-primary/10 p-2.5 rounded-xl">
                 <Calendar className="w-5 h-5" />
               </div>
@@ -240,7 +211,7 @@ export function Login() {
             </div>
 
             {/* Feature 4 */}
-            <div className="flex items-center gap-4 p-4.5 rounded-2xl bg-surface/70 border border-outline-variant/60 backdrop-blur-md hover:bg-surface transition-all duration-300 shadow-3xs">
+            <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface/85 border border-outline-variant/60 hover:bg-surface transition-colors duration-200 shadow-2xs">
               <div className="text-primary flex-shrink-0 bg-primary/10 p-2.5 rounded-xl">
                 <HeartHandshake className="w-5 h-5" />
               </div>
@@ -253,14 +224,10 @@ export function Login() {
         </div>
 
         {/* Footer Info */}
-        <div className="relative z-10 flex items-center gap-5 text-[10.5px] font-bold text-on-surface-variant/70 tracking-wider uppercase">
-          <span>Phiên bản v1.2</span>
+        <div className="relative z-10 flex items-center gap-4 text-[11px] font-semibold text-on-surface-variant/80 tracking-wider uppercase">
+          <span>Trường Mầm Non Doraemon</span>
           <span className="w-1 h-1 rounded-full bg-outline-variant"></span>
-          <span>Bảo mật SSL 256-bit</span>
-          <span className="w-1 h-1 rounded-full bg-outline-variant"></span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> 99.9% Uptime
-          </span>
+          <span>Hà Tĩnh</span>
         </div>
       </div>
 
@@ -281,10 +248,8 @@ export function Login() {
             <h2 className="text-[12px] font-black tracking-[0.18em] uppercase text-on-surface-variant/70 mb-1 flex justify-center w-full">
               Hà Tĩnh
             </h2>
-            <h3 className="text-[20px] sm:text-[22px] font-black tracking-wider uppercase leading-snug flex justify-center w-full text-on-surface font-playfair">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-sky-600">
-                Trường Mầm Non Doraemon
-              </span>
+            <h3 className="text-[20px] sm:text-[22px] font-bold italic tracking-wider uppercase leading-snug flex justify-center w-full text-primary font-playfair">
+              Trường Mầm Non Doraemon
             </h3>
             <p className="mt-1 text-[11px] font-bold text-on-surface-variant/70 tracking-[0.15em] uppercase flex justify-center w-full">
               Hệ thống Quản lý tổng thể trường học
@@ -308,7 +273,7 @@ export function Login() {
 
             {/* Username Input */}
             <div className="space-y-1.5">
-              <label htmlFor="email" className="block text-2xs font-black uppercase tracking-wider text-on-surface-variant">
+              <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
                 Tên đăng nhập hoặc Email
               </label>
               <div className="relative flex items-center">
@@ -329,7 +294,7 @@ export function Login() {
 
             {/* Password Input */}
             <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-2xs font-black uppercase tracking-wider text-on-surface-variant">
+              <label htmlFor="password" className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
                 Mật khẩu
               </label>
               <div className="relative flex items-center">
@@ -393,7 +358,7 @@ export function Login() {
           </form>
 
           {/* Slogan */}
-          <div className="mt-14 text-center text-2xs text-on-surface-variant/60 font-bold tracking-widest uppercase">
+          <div className="mt-14 text-center text-[11px] text-on-surface-variant/70 font-bold tracking-widest uppercase">
             AN TOÀN — YÊU THƯƠNG — TÔN TRỌNG
           </div>
         </div>

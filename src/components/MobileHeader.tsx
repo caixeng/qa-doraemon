@@ -37,71 +37,78 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
 
   return (
     <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-b border-outline-variant/60 transition-colors duration-200 pt-[env(safe-area-inset-top)]">
-      <div className="h-14 flex items-center justify-between px-3">
+      <div className="h-14 flex items-center justify-between px-2.5">
         {/* Bên trái: Trang chủ = Logo trường; Trang con = Nút quay lại + Tiêu đề */}
         {isHome ? (
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 pl-1">
             <img
               src="/logo.jpg"
-              alt="Doraemon Kindergarten Logo"
+              alt="Logo Trường Mầm Non Doraemon"
+              width={32}
+              height={32}
               className="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20 shrink-0 shadow-2xs"
             />
             <div className="min-w-0">
               <h1 className="text-[15px] font-extrabold text-primary truncate leading-tight">
                 Mầm Non Doraemon
               </h1>
-              <p className="text-[10px] text-on-surface-variant font-medium truncate">
+              <p className="text-[11.5px] text-on-surface-variant font-medium truncate">
                 Hệ thống quản lý mầm non
               </p>
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-1 min-w-0">
+          <div className="flex items-center gap-0.5 min-w-0">
             {meta.showBack && (
               <button
                 type="button"
                 onClick={handleBack}
                 aria-label="Quay lại"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
               >
                 <ArrowLeft className="w-5 h-5 text-on-surface" />
               </button>
             )}
-            <h1 className={`truncate text-[15px] font-extrabold text-on-surface leading-tight ${meta.showBack ? "" : "pl-1"}`}>
+            <h1
+              className={`truncate text-[15px] font-extrabold text-on-surface leading-tight ${
+                meta.showBack ? "" : "pl-2"
+              }`}
+            >
               {meta.title}
             </h1>
           </div>
         )}
 
-        {/* Bên phải: Nút Đổi giao diện, Thông báo, Avatar mở menu */}
+        {/* Bên phải: Nút Đổi giao diện, Thông báo, Avatar mở menu (chuẩn chạm 44x44px) */}
         <div className="flex items-center gap-0.5 shrink-0">
-          {/* Nút tìm kiếm nếu được cấp */}
           {onOpenSearch && (
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Tìm kiếm"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
             >
-              <Search className="w-4.5 h-4.5" />
+              <Search className="w-5 h-5" />
             </button>
           )}
 
-          {/* Đổi Theme nhanh */}
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            aria-label="Đổi giao diện sáng/tối"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
+            aria-label={
+              theme === "dark"
+                ? "Chuyển sang giao diện sáng"
+                : "Chuyển sang giao diện tối"
+            }
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
           >
             {theme === "dark" ? (
-              <Sun className="w-4.5 h-4.5 text-amber-400" />
+              <Sun className="w-5 h-5 text-amber-400" />
             ) : (
-              <Moon className="w-4.5 h-4.5 text-on-surface-variant" />
+              <Moon className="w-5 h-5 text-on-surface-variant" />
             )}
           </button>
 
-          {/* Nút Thông báo */}
           <button
             type="button"
             onClick={() => {
@@ -111,21 +118,24 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                 navigate("/notifications");
               }
             }}
-            aria-label="Xem thông báo"
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
+            aria-label={
+              unreadCount > 0
+                ? `Xem thông báo (${unreadCount} chưa đọc)`
+                : "Xem thông báo"
+            }
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
           >
-            <Bell className="w-4.5 h-4.5" />
+            <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface" />
+              <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-error ring-2 ring-surface" />
             )}
           </button>
 
-          {/* Avatar người dùng -> bấm để mở More Sheet */}
           <button
             type="button"
             onClick={() => setMobileMoreOpen(true)}
             aria-label="Mở menu quản lý & hồ sơ"
-            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full active:scale-95 cursor-pointer focus:outline-none"
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full active:scale-95 cursor-pointer"
           >
             <Avatar
               src={user?.avatar_url || undefined}

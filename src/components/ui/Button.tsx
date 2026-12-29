@@ -25,9 +25,9 @@ const variantStyles: Record<NonNullable<ButtonProps["variant"]>, string> = {
 };
 
 const sizeStyles: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "h-8 px-2.5 md:px-3 text-[12px] md:text-[13px] gap-1 md:gap-1.5 rounded-md",
-  md: "h-9 md:h-10 px-3 md:px-4 text-[12px] md:text-[14px] gap-1.5 md:gap-2 rounded-lg",
-  lg: "h-10 md:h-12 px-4 md:px-6 text-[13px] md:text-[15px] gap-2 md:gap-2.5 rounded-xl",
+  sm: "min-h-10 md:min-h-8 px-3 text-[13px] gap-1.5 rounded-lg",
+  md: "min-h-11 md:min-h-9.5 px-4 text-[14px] gap-2 rounded-xl",
+  lg: "min-h-12 px-5 md:px-6 text-[15px] gap-2.5 rounded-xl",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -55,7 +55,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           // Base
           "inline-flex items-center justify-center font-semibold tracking-[0.01em] whitespace-nowrap",
-          "transition-all duration-200 ease-out",
+          "transition-colors duration-200 ease-out active:scale-[0.98]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
           "select-none cursor-pointer",
           // Variant & Size

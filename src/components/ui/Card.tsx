@@ -80,7 +80,7 @@ export function CardHeader({
     >
       <div className="min-w-0 flex-1">
         {title && (
-          <h3 className="text-[12px] md:text-[16px] font-bold font-playfair text-on-surface leading-snug truncate">
+          <h3 className="text-[15px] md:text-[16px] font-bold font-inter text-on-surface leading-snug truncate">
             {title}
           </h3>
         )}
@@ -104,7 +104,7 @@ export function CardBody({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("text-[12px] md:text-[14px] text-on-surface", className)} {...props}>
+    <div className={cn("text-[13.5px] md:text-[14px] text-on-surface", className)} {...props}>
       {children}
     </div>
   );

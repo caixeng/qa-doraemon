@@ -605,7 +605,7 @@ export function Nutrition({ classId }: { classId?: string }) {
                         style={{ verticalAlign: 'middle' }}
                       >
                         <div 
-                          className="font-extrabold text-sky-950 dark:text-sky-350 text-xs tracking-widest text-center mx-auto uppercase py-4"
+                          className="font-extrabold text-sky-950 dark:text-sky-300 text-xs tracking-widest text-center mx-auto uppercase py-4"
                           style={{ 
                             writingMode: 'vertical-lr', 
                             transform: 'rotate(180deg)', 
@@ -654,7 +654,7 @@ export function Nutrition({ classId }: { classId?: string }) {
                           onClick={() => plan && handleOpenDetail(plan.id)}
                           className={cn(
                             "px-4 py-4 text-center border-l border-sky-100 dark:border-slate-800/40 print:border-slate-200 align-top relative group min-w-[130px] transition-all",
-                            plan ? "cursor-pointer hover:bg-sky-50/30 dark:hover:bg-slate-800/20" : "hover:bg-slate-50/30 dark:hover:bg-slate-850/20",
+                            plan ? "cursor-pointer hover:bg-sky-50/30 dark:hover:bg-slate-800/20" : "hover:bg-slate-50/30 dark:hover:bg-slate-800/20",
                             row.mealType === 'lunch_chao' && "border-t border-dashed border-sky-300! dark:border-slate-700/60 bg-amber-50/10 dark:bg-amber-950/5 print:bg-amber-50/5"
                           )}
                         >

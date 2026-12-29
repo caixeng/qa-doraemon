@@ -8,16 +8,16 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantStyles: Record<NonNullable<BadgeProps["variant"]>, string> = {
-  success: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  warning: "bg-secondary-container text-on-secondary-container border-secondary-container",
-  error: "bg-error-container text-on-error-container border-error-container",
-  info: "bg-primary-container text-on-primary-container border-primary-container",
+  success: "bg-success-container text-on-success-container border-success/25",
+  warning: "bg-warning-container text-on-warning-container border-warning/25",
+  error: "bg-error-container text-on-error-container border-error/25",
+  info: "bg-primary-container text-on-primary-container border-primary/25",
   neutral: "bg-surface-container-high text-on-surface-variant border-outline-variant",
 };
 
 const dotColors: Record<NonNullable<BadgeProps["variant"]>, string> = {
-  success: "bg-emerald-500",
-  warning: "bg-secondary",
+  success: "bg-success",
+  warning: "bg-warning",
   error: "bg-error",
   info: "bg-primary",
   neutral: "bg-on-surface-variant",

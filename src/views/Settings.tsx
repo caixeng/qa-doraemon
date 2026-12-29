@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { 
-  Building, 
-  Calendar, 
-  Key, 
-  User, 
-  MessageSquare
+import {
+  Building,
+  Calendar,
+  Key,
+  User,
+  MessageSquare,
+  Palette,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { api } from "../lib/api";
@@ -21,162 +22,192 @@ import { YearsSettingsTab } from "../components/settings/YearsSettingsTab";
 import { SecuritySettingsTab } from "../components/settings/SecuritySettingsTab";
 import { ZaloSettingsTab } from "../components/settings/ZaloSettingsTab";
 import { ProfileSettingsTab } from "../components/settings/ProfileSettingsTab";
+import { AppearanceSettingsTab } from "../components/settings/AppearanceSettingsTab";
+
+type SettingsTabId =
+  | "school"
+  | "profile"
+  | "appearance"
+  | "years"
+  | "zalo"
+  | "security";
+
+const ADMIN_TABS = new Set<SettingsTabId>(["school", "years", "zalo"]);
+const VALID_TABS = new Set<SettingsTabId>([
+  "school",
+  "profile",
+  "appearance",
+  "years",
+  "zalo",
+  "security",
+]);
+
+function resolveAllowedTab(
+  requested: string | null,
+  isAdmin: boolean
+): SettingsTabId {
+  if (requested && VALID_TABS.has(requested as SettingsTabId)) {
+    const tab = requested as SettingsTabId;
+    if (!ADMIN_TABS.has(tab) || isAdmin) {
+      return tab;
+    }
+  }
+  return isAdmin ? "school" : "profile";
+}
 
 export function Settings() {
   const queryClient = useQueryClient();
   const { user, setUser } = useAuthStore();
-  const selectedAcademicYearId = useAppStore((state) => state.selectedAcademicYearId);
-  const setSelectedAcademicYearId = useAppStore((state) => state.setSelectedAcademicYearId);
-  const isAdmin = user?.role === 'admin';
+  const setSelectedAcademicYearId = useAppStore(
+    (state) => state.setSelectedAcademicYearId
+  );
+  const isAdmin = user?.role === "admin";
 
-  const [searchParams] = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState<'school' | 'years' | 'security' | 'zalo' | 'profile'>(
-    requestedTab === 'profile' || requestedTab === 'security' || isAdmin ? (requestedTab as any) || 'school' : 'profile'
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState<SettingsTabId>(() =>
+    resolveAllowedTab(requestedTab, isAdmin)
   );
 
-  // 1. Fetch School Info
+  // Sync active tab when URL ?tab= changes (e.g. clicking Topbar user menu while already on /settings)
+  useEffect(() => {
+    setActiveTab(resolveAllowedTab(requestedTab, isAdmin));
+  }, [requestedTab, isAdmin]);
+
+  const handleSelectTab = (tab: SettingsTabId) => {
+    setActiveTab(tab);
+    setSearchParams({ tab }, { replace: true });
+  };
+
+  // 1. Fetch School Info (admin only)
   const { data: schoolData, isLoading: isLoadingSchool } = useQuery({
-    queryKey: ['school-details'],
+    queryKey: ["school-details"],
     queryFn: async () => {
-      const res = await api.getAll<SchoolRow>('schools', { page: 1, pageSize: 1 });
+      const res = await api.getAll<SchoolRow>("schools", {
+        page: 1,
+        pageSize: 1,
+      });
       return res.data?.data?.[0] || null;
-    }
+    },
+    enabled: isAdmin,
   });
 
-  // 2. Fetch Academic Years
+  // 2. Fetch Academic Years (admin only)
   const { data: yearsResponse, isLoading: isLoadingYears } = useQuery({
-    queryKey: ['academic-years-settings'],
-    queryFn: () => api.getAll<AcademicYearRow>('academic_years', { page: 1, pageSize: 100, sortBy: 'start_date', sortOrder: 'desc' })
+    queryKey: ["academic-years-settings"],
+    queryFn: () =>
+      api.getAll<AcademicYearRow>("academic_years", {
+        page: 1,
+        pageSize: 100,
+        sortBy: "start_date",
+        sortOrder: "desc",
+      }),
+    enabled: isAdmin,
   });
   const academicYears = (yearsResponse?.data?.data as AcademicYearRow[]) || [];
 
   const handleSetCurrentYear = async (year: AcademicYearRow) => {
     try {
-      toast.info('Đang chuyển đổi năm học...');
-      
-      // 1. Deactivate other years
+      toast.info("Đang chuyển đổi năm học...");
+
       for (const y of academicYears) {
         if (y.is_current) {
-          await api.update('academic_years', y.id, { is_current: false });
+          await api.update("academic_years", y.id, { is_current: false });
         }
       }
-      
-      // 2. Activate selected year
-      const res = await api.update('academic_years', year.id, {
+
+      const res = await api.update("academic_years", year.id, {
         is_current: true,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       });
       if (res.error) throw new Error(res.error);
 
-      // 3. Update store context
       setSelectedAcademicYearId(year.id);
-      
+
       toast.success(`Đã chuyển sang năm học ${year.name} thành công!`);
-      queryClient.invalidateQueries({ queryKey: ['academic-years-settings'] });
-      queryClient.invalidateQueries({ queryKey: ['classes-list'] });
-      queryClient.invalidateQueries({ queryKey: ['classes-summary'] });
+      queryClient.invalidateQueries({ queryKey: ["academic-years-settings"] });
+      queryClient.invalidateQueries({ queryKey: ["academic-years-topbar"] });
+      queryClient.invalidateQueries({ queryKey: ["classes-list"] });
+      queryClient.invalidateQueries({ queryKey: ["classes-summary"] });
     } catch {
-      toast.error('Lỗi', 'Không thể cấu hình năm học mặc định');
+      toast.error("Lỗi", "Không thể cấu hình năm học mặc định");
     }
   };
+
+  const tabItems: {
+    id: SettingsTabId;
+    label: string;
+    icon: typeof Building;
+    adminOnly?: boolean;
+  }[] = [
+    { id: "school", label: "Thông tin trường học", icon: Building, adminOnly: true },
+    { id: "profile", label: "Hồ sơ cá nhân", icon: User },
+    { id: "appearance", label: "Giao diện & Hiển thị", icon: Palette },
+    { id: "years", label: "Cấu hình năm học", icon: Calendar, adminOnly: true },
+    { id: "zalo", label: "Cấu hình Zalo OA", icon: MessageSquare, adminOnly: true },
+    { id: "security", label: "Bảo mật tài khoản", icon: Key },
+  ];
+
+  const visibleTabs = tabItems.filter((t) => !t.adminOnly || isAdmin);
 
   return (
     <div className="space-y-6">
       {/* Header section */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface">Cài Đặt Hệ Thống</h1>
-        <p className="text-sm text-on-surface-variant">
-          Quản lý thông tin nhà trường, thiết lập năm học nghiệp vụ và bảo mật tài khoản cá nhân.
+        <h1 className="text-2xl font-bold italic font-playfair tracking-tight text-on-surface">
+          Cài Đặt Hệ Thống
+        </h1>
+        <p className="text-sm text-on-surface-variant mt-0.5">
+          Quản lý hồ sơ cá nhân, giao diện hiển thị, bảo mật tài khoản và cấu hình nhà trường.
         </p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Navigation Tabs */}
-        <div className="w-full lg:w-64 shrink-0 bg-surface border border-outline-variant/40 rounded-3xl p-4 flex flex-row lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible">
-          {isAdmin && (
-          <button
-            onClick={() => setActiveTab('school')}
-            className={cn(
-              "flex items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer whitespace-nowrap lg:w-full",
-              activeTab === 'school'
-                ? "bg-primary text-on-primary shadow-sm"
-                : "text-on-surface-variant hover:bg-surface-container"
-            )}
-          >
-            <Building className="w-4 h-4" />
-            Thông tin trường học
-          </button>
-          )}
-
-          <button
-            onClick={() => setActiveTab('profile')}
-            className={cn(
-              "flex items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer whitespace-nowrap lg:w-full",
-              activeTab === 'profile'
-                ? "bg-primary text-on-primary shadow-sm"
-                : "text-on-surface-variant hover:bg-surface-container"
-            )}
-          >
-            <User className="w-4 h-4" />
-            Hồ sơ cá nhân
-          </button>
-          
-          {isAdmin && (
-          <button
-            onClick={() => setActiveTab('years')}
-            className={cn(
-              "flex items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer whitespace-nowrap lg:w-full",
-              activeTab === 'years'
-                ? "bg-primary text-on-primary shadow-sm"
-                : "text-on-surface-variant hover:bg-surface-container"
-            )}
-          >
-            <Calendar className="w-4 h-4" />
-            Cấu hình năm học
-          </button>
-          )}
-
-          {isAdmin && (
-          <button
-            onClick={() => setActiveTab('zalo')}
-            className={cn(
-              "flex items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer whitespace-nowrap lg:w-full",
-              activeTab === 'zalo'
-                ? "bg-primary text-on-primary shadow-sm"
-                : "text-on-surface-variant hover:bg-surface-container"
-            )}
-          >
-            <MessageSquare className="w-4 h-4" />
-            Cấu hình Zalo OA
-          </button>
-          )}
-
-          <button
-            onClick={() => setActiveTab('security')}
-            className={cn(
-              "flex items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer whitespace-nowrap lg:w-full",
-              activeTab === 'security'
-                ? "bg-primary text-on-primary shadow-sm"
-                : "text-on-surface-variant hover:bg-surface-container"
-            )}
-          >
-            <Key className="w-4 h-4" />
-            Bảo mật tài khoản
-          </button>
+        <div
+          role="tablist"
+          aria-label="Danh mục cài đặt"
+          className="w-full lg:w-64 shrink-0 bg-surface border border-outline-variant/40 rounded-3xl p-3.5 flex flex-row lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible"
+        >
+          {visibleTabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === id}
+              onClick={() => handleSelectTab(id)}
+              className={cn(
+                "min-h-11 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap lg:w-full",
+                activeTab === id
+                  ? "bg-primary text-on-primary shadow-sm"
+                  : "text-on-surface-variant hover:bg-surface-container"
+              )}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              {label}
+            </button>
+          ))}
         </div>
 
         {/* Tab content area */}
-        <div className="flex-1 bg-surface border border-outline-variant/40 rounded-3xl p-6 shadow-sm">
-          {activeTab === 'school' && (
-            <SchoolSettingsTab schoolData={schoolData} isLoadingSchool={isLoadingSchool} />
+        <div
+          role="tabpanel"
+          className="flex-1 bg-surface border border-outline-variant/40 rounded-3xl p-5 md:p-6 shadow-sm"
+        >
+          {activeTab === "school" && isAdmin && (
+            <SchoolSettingsTab
+              schoolData={schoolData}
+              isLoadingSchool={isLoadingSchool}
+            />
           )}
 
-          {activeTab === 'profile' && (
+          {activeTab === "profile" && (
             <ProfileSettingsTab user={user} setUser={setUser} />
           )}
-          
-          {activeTab === 'years' && (
+
+          {activeTab === "appearance" && <AppearanceSettingsTab />}
+
+          {activeTab === "years" && isAdmin && (
             <YearsSettingsTab
               schoolData={schoolData}
               academicYears={academicYears}
@@ -185,12 +216,13 @@ export function Settings() {
             />
           )}
 
-          {activeTab === 'security' && (
-            <SecuritySettingsTab />
-          )}
+          {activeTab === "security" && <SecuritySettingsTab />}
 
-          {activeTab === 'zalo' && (
-            <ZaloSettingsTab schoolData={schoolData} isLoadingSchool={isLoadingSchool} />
+          {activeTab === "zalo" && isAdmin && (
+            <ZaloSettingsTab
+              schoolData={schoolData}
+              isLoadingSchool={isLoadingSchool}
+            />
           )}
         </div>
       </div>

@@ -694,7 +694,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
 
       {/* Hướng dẫn chỉnh sửa - chỉ hiện khi giáo viên/admin đăng nhập */}
       {isPrivileged && (
-        <div className="bg-sky-50/70 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/30 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-sky-850 dark:text-sky-350 print:hidden shadow-2xs leading-relaxed font-inter">
+        <div className="bg-sky-50/70 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/30 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-sky-900 dark:text-sky-300 print:hidden shadow-2xs leading-relaxed font-inter">
           <span className="flex h-2 w-2 relative shrink-0 mt-1">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
@@ -844,7 +844,7 @@ export function WeeklyPlans({ classId }: { classId?: string }) {
               {rows.map((row) => (
                 <tr key={row.id} className="hover:bg-slate-50/20 dark:hover:bg-slate-800/20 transition-colors print:hover:bg-transparent">
                   {/* Cột thời gian (cột 1) */}
-                  <td className="px-2 py-4 text-center border-r border-outline-variant/30 dark:border-slate-800/60 print:border-slate-900 font-mono text-xs text-on-surface dark:text-slate-350 select-none align-middle font-bold print:text-[12px] print:text-slate-900">
+                  <td className="px-2 py-4 text-center border-r border-outline-variant/30 dark:border-slate-800/60 print:border-slate-900 font-mono text-xs text-on-surface dark:text-slate-300 select-none align-middle font-bold print:text-[12px] print:text-slate-900">
                     <div>{row.time}</div>
                   </td>
 
