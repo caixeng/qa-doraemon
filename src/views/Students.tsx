@@ -494,7 +494,7 @@ export function Students() {
                   const className = e.target.options[e.target.selectedIndex].text;
                   if (classId) handleBulkClassAssign(classId, className);
                 }}
-                className="px-2.5 py-1.5 rounded-xl text-[12.5px] font-bold border cursor-pointer bg-white text-on-surface border-outline-variant/60 hover:bg-surface-container outline-none transition-all shadow-3xs"
+                className="px-2.5 py-1.5 rounded-xl text-[12.5px] font-bold border cursor-pointer bg-surface text-on-surface border-outline-variant/60 hover:bg-surface-container outline-none transition-colors shadow-2xs"
               >
                 <option value="">-- Chọn lớp học --</option>
                 {classesList.map((c) => {

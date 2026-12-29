@@ -1,14 +1,66 @@
 import { useEffect, type ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { supabase } from '../lib/supabase';
 import { ForcePasswordChange } from './ForcePasswordChange';
+import { Button } from './ui';
+
+type AppRole = 'admin' | 'teacher' | 'staff' | 'parent';
 
 interface ProtectedRouteProps {
   children: ReactNode;
   /** Roles allowed to access this route. If empty, any authenticated user can access. */
-  allowedRoles?: ('admin' | 'teacher' | 'staff' | 'parent')[];
+  allowedRoles?: AppRole[];
+}
+
+function UnauthorizedFallback({ role }: { role: AppRole }) {
+  const navigate = useNavigate();
+  const homePath = role === 'parent' ? '/guardian' : '/';
+
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center p-6">
+      <div className="text-center p-8 max-w-md bg-surface rounded-3xl border border-outline-variant/60 shadow-sm">
+        <div className="w-16 h-16 bg-error-container rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <ShieldAlert className="w-8 h-8 text-error" aria-hidden="true" />
+        </div>
+        <h2 className="text-xl font-bold text-on-surface mb-2">
+          Không có quyền truy cập
+        </h2>
+        <p className="text-on-surface-variant text-sm mb-6 leading-relaxed">
+          Tài khoản hiện tại không có quyền truy cập trang này. Vui lòng quay lại
+          màn hình chính hoặc liên hệ quản trị viên nếu cần hỗ trợ.
+        </p>
+        <Button
+          type="button"
+          variant="primary"
+          leftIcon={<ArrowLeft className="w-4 h-4" />}
+          onClick={() => navigate(homePath, { replace: true })}
+        >
+          Quay về trang chủ
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Lightweight role guard meant to sit INSIDE a single shared `<ProtectedRoute><AppLayout /></ProtectedRoute>`
+ * so navigating across role-grouped routes never unmounts or remounts AppLayout.
+ */
+export function RoleGuard({
+  allowedRoles,
+  children,
+}: {
+  allowedRoles: AppRole[];
+  children: ReactNode;
+}) {
+  const user = useAuthStore((s) => s.user);
+  if (!user) return null;
+  if (!allowedRoles.includes(user.role)) {
+    return <UnauthorizedFallback role={user.role} />;
+  }
+  return <>{children}</>;
 }
 
 /**
@@ -59,7 +111,6 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
             });
             setAccessToken(session.access_token);
           } else {
-            // Profile not found or inactive
             await supabase.auth.signOut();
             if (!cancelled) {
               setUser(null);
@@ -84,7 +135,6 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
     checkSession();
 
-    // Listen for auth state changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -108,7 +158,6 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     };
   }, [setUser, setAccessToken, setLoading]);
 
-  // Show loading spinner while checking auth state
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -122,7 +171,6 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     );
   }
 
-  // Redirect to login if not authenticated
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
@@ -132,26 +180,8 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     return <ForcePasswordChange />;
   }
 
-  // Check role-based access
-  if (allowedRoles && allowedRoles.length > 0) {
-    if (!allowedRoles.includes(user.role)) {
-      return (
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <div className="text-center p-8 max-w-md">
-            <div className="w-16 h-16 bg-error-container rounded-full flex items-center justify-center mx-auto mb-4">
-              <ShieldAlert className="w-8 h-8 text-error" aria-hidden="true" />
-            </div>
-            <h2 className="text-xl font-bold text-on-surface mb-2">
-              Không có quyền truy cập
-            </h2>
-            <p className="text-on-surface-variant text-sm">
-              Bạn không có quyền truy cập trang này. Vui lòng liên hệ quản trị
-              viên nếu cần hỗ trợ.
-            </p>
-          </div>
-        </div>
-      );
-    }
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
+    return <UnauthorizedFallback role={user.role} />;
   }
 
   return <>{children}</>;

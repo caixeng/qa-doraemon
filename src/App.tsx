@@ -2,12 +2,13 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from './components/AppLayout';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import { ProtectedRoute, RoleGuard } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastContainer, ViewSkeleton } from './components/ui';
 import { SlidePanelProvider } from './context/SlidePanelContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { PresenceProvider } from './context/PresenceContext';
+import { useAuthStore } from './stores/authStore';
 
 // Lazy load views for optimal bundle size
 const Login = lazy(() => import('./views/Login').then(m => ({ default: m.Login })));
@@ -28,6 +29,18 @@ const AuditLog = lazy(() => import('./views/AuditLog').then(m => ({ default: m.A
 const Reports = lazy(() => import('./views/Reports').then(m => ({ default: m.Reports })));
 const GuardianPortal = lazy(() => import('./views/GuardianPortal').then(m => ({ default: m.GuardianPortal })));
 
+function HomeRoute() {
+  const role = useAuthStore((s) => s.user?.role);
+  if (role === 'parent') {
+    return <Navigate to="/guardian" replace />;
+  }
+  return (
+    <RoleGuard allowedRoles={['admin', 'teacher', 'staff']}>
+      <Dashboard />
+    </RoleGuard>
+  );
+}
+
 // TanStack Query client with sensible defaults
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,78 +60,155 @@ export default function App() {
           <PresenceProvider>
             <SlidePanelProvider>
               <ToastContainer />
-            <BrowserRouter>
-            <Suspense fallback={<ViewSkeleton />}>
-              <Routes>
-                {/* Public routes */}
-                <Route path="/login" element={<Login />} />
+              <BrowserRouter>
+                <Suspense fallback={<ViewSkeleton />}>
+                  <Routes>
+                    {/* Public routes */}
+                    <Route path="/login" element={<Login />} />
 
-                {/* Protected routes with layout */}
-                <Route
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route index element={<Dashboard />} />
-                  <Route path="students" element={<Students />} />
-                  <Route path="classes" element={<Classes />} />
-                  <Route path="nutrition" element={<Nutrition />} />
-                  <Route path="weekly-plans" element={<WeeklyPlans />} />
-                  <Route path="notifications" element={<Notifications />} />
-                </Route>
+                    {/* Single persistent AppLayout for all authenticated routes */}
+                    <Route
+                      element={
+                        <ProtectedRoute>
+                          <AppLayout />
+                        </ProtectedRoute>
+                      }
+                    >
+                      <Route index element={<HomeRoute />} />
 
-                {/* Admin-only routes */}
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <AppLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="teachers" element={<Teachers />} />
-                  <Route path="teacher-attendance" element={<TeacherAttendance />} />
-                  <Route path="finance" element={<Finance />} />
-                  <Route path="reports" element={<Reports />} />
-                  <Route path="audit-log" element={<AuditLog />} />
-                </Route>
+                      {/* Staff + Teacher + Admin routes */}
+                      <Route
+                        path="students"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher', 'staff']}>
+                            <Students />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="classes"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher', 'staff']}>
+                            <Classes />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="nutrition"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher', 'staff']}>
+                            <Nutrition />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="weekly-plans"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher', 'staff']}>
+                            <WeeklyPlans />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="notifications"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher', 'staff', 'parent']}>
+                            <Notifications />
+                          </RoleGuard>
+                        }
+                      />
 
-                {/* Admin + Teacher routes */}
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={['admin', 'teacher']}>
-                      <AppLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="attendance" element={<Attendance />} />
-                  <Route path="health" element={<Health />} />
-                  <Route path="evaluations" element={<Evaluations />} />
-                  <Route path="settings" element={<Settings />} />
-                </Route>
+                      {/* Admin-only routes */}
+                      <Route
+                        path="teachers"
+                        element={
+                          <RoleGuard allowedRoles={['admin']}>
+                            <Teachers />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="teacher-attendance"
+                        element={
+                          <RoleGuard allowedRoles={['admin']}>
+                            <TeacherAttendance />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="finance"
+                        element={
+                          <RoleGuard allowedRoles={['admin']}>
+                            <Finance />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="reports"
+                        element={
+                          <RoleGuard allowedRoles={['admin']}>
+                            <Reports />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="audit-log"
+                        element={
+                          <RoleGuard allowedRoles={['admin']}>
+                            <AuditLog />
+                          </RoleGuard>
+                        }
+                      />
 
-                {/* Parent/guardian-only routes (role enum trong DB là 'parent') */}
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={['parent']}>
-                      <AppLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="guardian" element={<GuardianPortal />} />
-                </Route>
+                      {/* Admin + Teacher routes */}
+                      <Route
+                        path="attendance"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher']}>
+                            <Attendance />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="health"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher']}>
+                            <Health />
+                          </RoleGuard>
+                        }
+                      />
+                      <Route
+                        path="evaluations"
+                        element={
+                          <RoleGuard allowedRoles={['admin', 'teacher']}>
+                            <Evaluations />
+                          </RoleGuard>
+                        }
+                      />
 
-                {/* Catch-all redirect */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
-          </SlidePanelProvider>
+                      {/* Settings accessible to all authenticated roles (admin tabs gated inside Settings) */}
+                      <Route path="settings" element={<Settings />} />
+
+                      {/* Parent/guardian-only routes */}
+                      <Route
+                        path="guardian"
+                        element={
+                          <RoleGuard allowedRoles={['parent']}>
+                            <GuardianPortal />
+                          </RoleGuard>
+                        }
+                      />
+                    </Route>
+
+                    {/* Catch-all redirect */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
+              </BrowserRouter>
+            </SlidePanelProvider>
           </PresenceProvider>
         </QueryClientProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
 }
-

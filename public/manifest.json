@@ -4,8 +4,8 @@
   "description": "Phần mềm quản lý Trường Mầm Non Doraemon - Hà Tĩnh",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFF8F0",
-  "theme_color": "#6750A4",
+  "background_color": "#f8fafc",
+  "theme_color": "#0ea5e9",
   "orientation": "any",
   "icons": [
     {

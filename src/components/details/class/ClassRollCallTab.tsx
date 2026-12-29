@@ -34,7 +34,7 @@ const RollCallNotePanelContent: React.FC<RollCallNotePanelContentProps> = ({
     <div className="p-6 space-y-5 select-none flex flex-col h-full justify-between">
       <div className="space-y-5">
         <div className="flex items-center gap-3 bg-surface-container-low p-3 rounded-2xl">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold font-playfair text-primary">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold font-inter text-primary">
             {getInitials(student.full_name)}
           </div>
           <div>
@@ -346,19 +346,19 @@ export const ClassRollCallTab: React.FC<ClassRollCallTabProps> = ({
           <span className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant">
             Tổng sĩ số
           </span>
-          <span className="block text-xl font-bold font-playfair text-on-surface mt-1">
+          <span className="block text-xl font-bold font-inter tabular-nums text-on-surface mt-1">
             {totalRollCallStudents}
           </span>
         </div>
         <div className="bg-green-50/30 rounded-xl border border-green-100 p-3 shadow-xs">
           <span className="text-[12px] font-bold uppercase tracking-wider text-green-700">Có mặt</span>
-          <span className="block text-xl font-bold font-playfair text-green-700 mt-1">
+          <span className="block text-xl font-bold font-inter tabular-nums text-green-700 mt-1">
             {rcPresentCount}
           </span>
         </div>
         <div className="bg-rose-50/30 rounded-xl border border-rose-100 p-3 shadow-xs">
           <span className="text-[12px] font-bold uppercase tracking-wider text-rose-700">Vắng</span>
-          <span className="block text-xl font-bold font-playfair text-rose-700 mt-1">
+          <span className="block text-xl font-bold font-inter tabular-nums text-rose-700 mt-1">
             {rcAbsentCount}
           </span>
         </div>
@@ -366,7 +366,7 @@ export const ClassRollCallTab: React.FC<ClassRollCallTabProps> = ({
           <span className="text-[12px] font-bold uppercase tracking-wider text-amber-700 font-semibold">
             Đi trễ
           </span>
-          <span className="block text-xl font-bold font-playfair text-amber-700 mt-1">
+          <span className="block text-xl font-bold font-inter tabular-nums text-amber-700 mt-1">
             {rcLateCount}
           </span>
         </div>
@@ -374,13 +374,13 @@ export const ClassRollCallTab: React.FC<ClassRollCallTabProps> = ({
           <span className="text-[12px] font-bold uppercase tracking-wider text-purple-700 font-semibold">
             Phép/Bệnh
           </span>
-          <span className="block text-xl font-bold font-playfair text-purple-700 mt-1">
+          <span className="block text-xl font-bold font-inter tabular-nums text-purple-700 mt-1">
             {rcExcusedCount + rcSickCount}
           </span>
         </div>
         <div className="bg-slate-50/50 rounded-xl border border-slate-200/40 p-3 shadow-xs">
           <span className="text-[12px] font-bold uppercase tracking-wider text-slate-500">Chưa báo</span>
-          <span className="block text-xl font-bold font-playfair text-slate-600 mt-1">
+          <span className="block text-xl font-bold font-inter tabular-nums text-slate-600 mt-1">
             {rcUnmarkedCount}
           </span>
         </div>
@@ -428,7 +428,7 @@ export const ClassRollCallTab: React.FC<ClassRollCallTabProps> = ({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <span className="text-xs font-bold text-primary font-playfair">
+                        <span className="text-xs font-bold text-primary font-inter">
                           {getInitials(student.full_name)}
                         </span>
                       )}
@@ -436,7 +436,7 @@ export const ClassRollCallTab: React.FC<ClassRollCallTabProps> = ({
 
                     <div className="min-w-0">
                       <h4
-                        className="text-[14.5px] font-bold font-playfair text-on-surface line-clamp-1 leading-tight"
+                        className="text-[14.5px] font-bold font-inter text-on-surface line-clamp-1 leading-tight"
                         title={student.full_name}
                       >
                         {student.full_name}
@@ -574,14 +574,14 @@ export const ClassRollCallTab: React.FC<ClassRollCallTabProps> = ({
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <span className="text-[12px] font-bold text-primary font-playfair">
+                              <span className="text-[12px] font-bold text-primary font-inter">
                                 {getInitials(student.full_name)}
                               </span>
                             )}
                           </div>
                           <div className="min-w-0">
                             <h4
-                              className="text-xs font-bold font-playfair text-on-surface truncate leading-tight"
+                              className="text-xs font-bold font-inter text-on-surface truncate leading-tight"
                               title={student.full_name}
                             >
                               {student.full_name}

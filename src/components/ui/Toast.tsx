@@ -14,10 +14,10 @@ export const Toast: React.FC<ToastItem> = ({ id, message, type, description }) =
   };
 
   const borderColors = {
-    success: 'border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-500/30',
-    error: 'border-rose-500/20 bg-rose-50/50 dark:bg-rose-950/20 dark:border-rose-500/30',
-    warning: 'border-amber-500/20 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-500/30',
-    info: 'border-sky-500/20 bg-sky-50/50 dark:bg-sky-950/20 dark:border-sky-500/30',
+    success: 'border-success/30 bg-surface/95',
+    error: 'border-error/30 bg-surface/95',
+    warning: 'border-warning/30 bg-surface/95',
+    info: 'border-primary/30 bg-surface/95',
   };
 
   return (
@@ -58,7 +58,7 @@ export const ToastContainer: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[9999] flex flex-col gap-3 sm:w-full sm:max-w-sm pointer-events-none"
+      className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[9999] flex flex-col gap-3 sm:w-full sm:max-w-sm pointer-events-none"
     >
       {toasts.map((toast) => (
         <div key={toast.id} className="pointer-events-auto">

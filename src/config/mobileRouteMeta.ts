@@ -10,13 +10,14 @@ export interface MobileRouteMeta {
 }
 
 /** Các màn hình chính cố định trên thanh điều hướng đáy */
-const TAB_ROOTS = new Set(['/', '/students', '/attendance', '/notifications']);
+const TAB_ROOTS = new Set(['/', '/students', '/attendance', '/notifications', '/guardian']);
 
-const ROUTE_TITLES: Record<string, string> = {
+/** Nguồn chân lý duy nhất cho tiêu đề route trên Topbar & MobileHeader */
+export const ROUTE_TITLES: Record<string, string> = {
   '/': 'Trường Mầm Non Doraemon',
-  '/students': 'Quản Lý Học Sinh',
-  '/teachers': 'Quản Lý Giáo Viên',
-  '/classes': 'Danh Sách Lớp Học',
+  '/students': 'Học Sinh',
+  '/teachers': 'Giáo Viên',
+  '/classes': 'Lớp Học',
   '/attendance': 'Điểm Danh Học Sinh',
   '/teacher-attendance': 'Điểm Danh Giáo Viên',
   '/finance': 'Tài Chính & Học Phí',

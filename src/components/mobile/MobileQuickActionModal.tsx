@@ -118,9 +118,9 @@ export const MobileQuickActionModal: React.FC<MobileQuickActionModalProps> = ({
       title: 'Gửi Thông báo mới',
       desc: 'Mở form soạn và phát thông báo toàn trường',
       icon: BellPlus,
-      color: 'from-purple-500 to-indigo-600',
-      textColor: 'text-purple-700 dark:text-purple-400',
-      bgColor: 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-900',
+      color: 'from-sky-500 to-cyan-600',
+      textColor: 'text-sky-700 dark:text-sky-400',
+      bgColor: 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-900',
       roles: ['admin', 'teacher'],
       action: () => {
         onClose();

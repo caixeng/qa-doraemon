@@ -27,10 +27,10 @@
   --color-outline: #cbd5e1;
   --color-outline-variant: #e2e8f0;
 
-  --color-secondary: #ae1e23;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #fde3e3;
-  --color-on-secondary-container: #ae1e23;
+  --color-secondary: #f59e0b;
+  --color-on-secondary: #0f172a;
+  --color-secondary-container: #fef3c7;
+  --color-on-secondary-container: #92400e;
 
   --color-error: #ef4444;
   --color-on-error: #ffffff;
@@ -146,28 +146,39 @@
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
-  /* Thu nhỏ giao diện qua transform scale — 80% vừa khít màn hình */
+  /* Hệ mật độ hiển thị desktop chuẩn 1:1 (thay thế hoàn toàn transform: scale(0.8)) */
+  @media (min-width: 768px) {
+    html[data-density="compact"] {
+      font-size: 14px;
+    }
+
+    html[data-density="standard"],
+    html:not([data-density]) {
+      font-size: 15px;
+    }
+
+    html[data-density="spacious"] {
+      font-size: 16px;
+    }
+  }
+
   #root {
-    width: calc(100% / var(--zoom-scale, 0.8));
-    height: calc(100% / var(--zoom-scale, 0.8));
-    transform: scale(var(--zoom-scale, 0.8));
-    transform-origin: 0 0;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
   }
 }
 
-/* Tắt mọi transition trong lúc đổi theme (đặt bởi appStore.setTheme) */
+/* Tắt mọi transition trong lúc đổi theme (đặt bởi ThemeContext) */
 .theme-switching,
 .theme-switching * {
   transition: none !important;
 }
 
-/* Ensure inputs with bg-transparent never render a solid rectangular background box */
+/* Ensure inputs with bg-transparent keep transparent background without stripping explicit borders */
 input.bg-transparent,
 input[class*="bg-transparent"] {
   background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
 }
 
 /* Force clean autofill background matching current theme */
@@ -208,11 +219,11 @@ input:-webkit-autofill:active {
   --color-outline: #2d3448;
   --color-outline-variant: #222533;
 
-  --color-primary-container: #003047;
-  --color-on-primary-container: #d4eaf7;
+  --color-primary-container: #0c4a6e;
+  --color-on-primary-container: #bae6fd;
 
-  --color-secondary-container: #fde3e3;
-  --color-on-secondary-container: #ae1e23;
+  --color-secondary-container: #78350f;
+  --color-on-secondary-container: #fef3c7;
 
   --color-error-container: #7f1d1d;
   --color-on-error-container: #fee2e2;
@@ -537,13 +548,12 @@ body.slide-panel-open {
   }
 }
 
-/* Mobile: prevent iOS Safari from auto-zooming the page when a form field
-   below 16px is focused. */
+/* Mobile: prevent iOS Safari from auto-zooming focused form fields without inflating inputs */
 @media (max-width: 767px) {
   input,
   select,
   textarea {
-    font-size: 20px !important;
+    font-size: max(16px, 1rem);
   }
 }
 
@@ -614,7 +624,10 @@ body.slide-panel-open {
 
 /* ── Print Media Optimization ─────────────────────── */
 @media print {
-  html, body {
+  html, body, #root {
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
     transform: none !important;
     background-color: #ffffff !important;
     color: #000000 !important;

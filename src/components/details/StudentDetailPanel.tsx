@@ -294,7 +294,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                       disabled={isUpdatingStatus}
                       onClick={() => setIsStatusMenuOpen(!isStatusMenuOpen)}
                       className={cn(
-                        "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-all shadow-3xs leading-none select-none active:scale-95",
+                        "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-all shadow-2xs leading-none select-none active:scale-95",
                         currentOpt.color
                       )}
                     >
@@ -421,7 +421,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                         value={student.priority_status || ''}
                         disabled={isUpdatingStatus}
                         onChange={(e) => handlePriorityChange(e.target.value)}
-                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-semibold border cursor-pointer bg-white text-on-surface border-outline-variant/60 hover:bg-surface-container outline-none transition-all shadow-3xs w-full max-w-[320px]"
+                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-semibold border cursor-pointer bg-white text-on-surface border-outline-variant/60 hover:bg-surface-container outline-none transition-all shadow-2xs w-full max-w-[320px]"
                       >
                         <option value="">Không ưu tiên</option>
                         <option value="Con GVNV">Ưu tiên 1 (Con GVNV)</option>
@@ -440,7 +440,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                         onBlur={handlePriorityNoteBlur}
                         placeholder="Ghi chú trường hợp cụ thể (nếu có)..."
                         rows={2}
-                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-medium border bg-white text-on-surface border-outline-variant/60 hover:border-outline outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-3xs w-full resize-y"
+                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-medium border bg-white text-on-surface border-outline-variant/60 hover:border-outline outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-2xs w-full resize-y"
                       />
                     </div>
                   </>

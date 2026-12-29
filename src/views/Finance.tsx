@@ -393,7 +393,7 @@ export function Finance() {
       header: "Học sinh",
       render: (row) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-primary/5 border border-primary/20 flex items-center justify-center text-primary font-bold text-[12px] shrink-0 font-playfair">
+          <div className="w-8 h-8 rounded-full bg-primary/5 border border-primary/20 flex items-center justify-center text-primary font-bold text-[12px] shrink-0 font-inter">
             {row.students?.full_name?.substring(0, 2).toUpperCase() || 'HS'}
           </div>
           <div>
@@ -595,8 +595,8 @@ export function Finance() {
         <div className="bg-red-50/50 dark:bg-red-950/5 rounded-2xl p-3 md:p-5 shadow-xs border border-red-200/50 dark:border-red-900/20 flex flex-col justify-between min-h-[76px] md:min-h-[120px] relative overflow-hidden">
           <div className="flex justify-between items-start">
             <div className="space-y-1">
-              <p className="text-[12px] md:text-[12px] font-extrabold text-red-750 dark:text-red-400 uppercase tracking-wider">Còn nợ / Chưa thanh toán</p>
-              <h3 className="text-[16px] md:text-[22px] font-extrabold tracking-tight text-red-600 dark:text-red-400 mt-1">
+              <p className="text-[12px] md:text-[12px] font-extrabold text-error uppercase tracking-wider">Còn nợ / Chưa thanh toán</p>
+              <h3 className="text-[16px] md:text-[22px] font-extrabold font-inter tabular-nums tracking-tight text-error mt-1">
                 {aggregates.remaining.toLocaleString('vi-VN')} ₫
               </h3>
             </div>

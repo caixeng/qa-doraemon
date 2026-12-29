@@ -390,7 +390,7 @@ export function Dashboard() {
                   <th className="p-3 pl-5">Nhóm lớp</th>
                   <th className="p-3 text-center">Tổng sĩ số</th>
                   <th className="p-3 text-center text-primary">Nam (Bé trai)</th>
-                  <th className="p-3 text-center text-pink-650">Nữ (Bé gái)</th>
+                  <th className="p-3 text-center text-pink-600 dark:text-pink-400">Nữ (Bé gái)</th>
                   <th className="p-3 text-center">Tỷ lệ</th>
                 </tr>
               </thead>
@@ -406,10 +406,10 @@ export function Dashboard() {
                   return (
                     <tr key={item.key} className="hover:bg-surface-container-low/20 transition-colors font-semibold text-on-surface">
                       <td className="p-3 pl-5 font-bold">{item.name}</td>
-                      <td className="p-3 text-center font-mono text-[14px]">{data.total} trẻ</td>
-                      <td className="p-3 text-center text-primary font-mono">{data.male}</td>
-                      <td className="p-3 text-center text-pink-650 font-mono">{data.female}</td>
-                      <td className="p-3 text-center text-on-surface-variant font-mono">{pct}%</td>
+                      <td className="p-3 text-center font-inter tabular-nums text-[14px]">{data.total} trẻ</td>
+                      <td className="p-3 text-center text-primary font-inter tabular-nums">{data.male}</td>
+                      <td className="p-3 text-center text-pink-600 dark:text-pink-400 font-inter tabular-nums">{data.female}</td>
+                      <td className="p-3 text-center text-on-surface-variant font-inter tabular-nums">{pct}%</td>
                     </tr>
                   );
                 })}
@@ -442,7 +442,7 @@ export function Dashboard() {
                         </p>
                       </div>
                       {student.priority_status && student.priority_status !== 'none' && (
-                        <span className="text-[12px] uppercase tracking-wider font-extrabold bg-amber-550/10 text-amber-700 px-2 py-0.5 rounded-full font-inter">
+                        <span className="text-[12px] uppercase tracking-wider font-extrabold bg-warning-container text-on-warning-container px-2 py-0.5 rounded-full font-inter">
                           Ưu tiên
                         </span>
                       )}
