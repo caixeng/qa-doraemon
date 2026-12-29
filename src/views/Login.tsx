@@ -67,12 +67,13 @@ export function Login() {
       const { data: profileData, error: profileError } = await supabase
         .from('users')
         .select('*')
-        .eq('email', loginEmail)
+        .eq('id', authData.user.id)
         .single();
 
       const profile = profileData as any;
 
       if (profileError || !profile) {
+        await supabase.auth.signOut();
         throw new Error(
           'Không tìm thấy hồ sơ người dùng. Liên hệ quản trị viên.'
         );
@@ -96,10 +97,11 @@ export function Login() {
         job_title: profile.job_title,
         is_active: profile.is_active,
         school_id: profile.school_id,
+        must_change_password: profile.must_change_password ?? false,
       });
       setLoading(false);
 
-      navigate('/', { replace: true });
+      navigate(profile.role === 'parent' ? '/guardian' : '/', { replace: true });
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Đã xảy ra lỗi không xác định'
@@ -345,6 +347,7 @@ export function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 hover:text-on-surface transition-colors cursor-pointer z-10"
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}

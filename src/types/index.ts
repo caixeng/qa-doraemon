@@ -177,8 +177,8 @@ export interface PaginatedResponse<T> {
 export interface FilterOptions {
   /** Free-text search across relevant columns */
   search?: string;
-  /** Exact match filters keyed by column */
-  filters?: Record<string, string | number | boolean | null>;
+  /** Exact match or IN filters keyed by column */
+  filters?: Record<string, string | number | boolean | null | Array<string | number>>;
   /** Date range filter */
   dateRange?: {
     column: string;

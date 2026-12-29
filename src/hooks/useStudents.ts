@@ -84,20 +84,45 @@ export function useStudents() {
   const { data: tabCounts } = useQuery({
     queryKey: ['students-list-counts', selectedAcademicYearId],
     queryFn: async () => {
-      const { count: active } = await supabase
+      let activeRes = await supabase
         .from('students')
         .select('id', { count: 'exact', head: true })
-        .eq('status', 'active');
+        .eq('status', 'active')
+        .eq('is_active', true);
+      if (activeRes.error) {
+        activeRes = await supabase
+          .from('students')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'active');
+      }
 
-      const { count: registered } = await supabase
+      let registeredRes = await supabase
         .from('students')
         .select('id', { count: 'exact', head: true })
-        .eq('status', 'registered');
+        .eq('status', 'registered')
+        .eq('is_active', true);
+      if (registeredRes.error) {
+        registeredRes = await supabase
+          .from('students')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'registered');
+      }
 
-      const { data: waitingStudents } = await supabase
+      let waitingRes = await supabase
         .from('students')
         .select('date_of_birth, target_school_year')
-        .eq('status', 'waiting');
+        .eq('status', 'waiting')
+        .eq('is_active', true);
+      if (waitingRes.error) {
+        waitingRes = await supabase
+          .from('students')
+          .select('date_of_birth, target_school_year')
+          .eq('status', 'waiting');
+      }
+
+      const active = activeRes.count;
+      const registered = registeredRes.count;
+      const waitingStudents = waitingRes.data;
 
       let waitingCount = 0;
       let futureCount = 0;
@@ -194,6 +219,7 @@ export function useStudents() {
 
   // Client-side filtering
   const filteredStudents = rawStudentsData.filter((student) => {
+    if (student.is_active === false) return false;
     if (selectedStatus === 'waiting') {
       if (!student.date_of_birth) return true;
       const birthYear = new Date(student.date_of_birth).getFullYear();

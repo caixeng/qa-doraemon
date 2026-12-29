@@ -705,14 +705,15 @@ export function Finance() {
               <div className="md:hidden">
                 <MobileCardList
                   items={feesData.map((f: any) => {
-                    const remaining = Math.max(0, (f.amount || 0) - (f.paid_amount || 0));
+                    const totalAmount = f.total_amount || 0;
+                    const remaining = Math.max(0, totalAmount - (f.paid_amount || 0));
                     return {
                       id: f.id,
                       title: f.students?.full_name || 'Học sinh',
                       subtitle: `Lớp: ${f.students?.classes?.name || '---'} • Mã: ${f.students?.student_code || '---'}`,
                       badge: getStatusBadge(f.status),
                       fields: [
-                        { label: 'Phải thu', value: `${(f.amount || 0).toLocaleString('vi-VN')} ₫` },
+                        { label: 'Phải thu', value: `${totalAmount.toLocaleString('vi-VN')} ₫` },
                         { label: 'Đã đóng', value: `${(f.paid_amount || 0).toLocaleString('vi-VN')} ₫` },
                         { label: 'Còn nợ', value: `${remaining.toLocaleString('vi-VN')} ₫` },
                         { label: 'Hạn nộp', value: f.due_date ? format(new Date(f.due_date), 'dd/MM/yyyy') : '---' },

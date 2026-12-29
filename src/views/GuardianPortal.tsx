@@ -31,7 +31,7 @@ export function GuardianPortal() {
       if (!user?.id) return [];
       const { data, error } = await supabase
         .from("guardians")
-        .select("student_id, relationship, students(id, full_name, student_code, date_of_birth, gender, status, avatar_url)")
+        .select("student_id, relationship, students(id, full_name, student_code, date_of_birth, gender, status, profile_image_url)")
         .eq("user_id", user.id);
       if (error) throw error;
       return (data || []).map((g: any) => ({
@@ -88,9 +88,9 @@ export function GuardianPortal() {
       if (!activeStudent) return [];
       const { data, error } = await supabase
         .from("health_records")
-        .select("id, check_date, height_cm, weight_kg, health_status, notes")
+        .select("id, record_date, height_cm, weight_kg, health_status, notes")
         .eq("student_id", activeStudent)
-        .order("check_date", { ascending: false })
+        .order("record_date", { ascending: false })
         .limit(5);
       if (error) throw error;
       return data || [];
@@ -102,9 +102,9 @@ export function GuardianPortal() {
 
   const attendanceStats = attendance
     ? {
-        present: attendance.filter((a: any) => a.status === "present").length,
-        excused: attendance.filter((a: any) => a.status === "absent_excused").length,
-        unexcused: attendance.filter((a: any) => a.status === "absent_unexcused").length,
+        present: attendance.filter((a: any) => a.status === "present" || a.status === "late").length,
+        excused: attendance.filter((a: any) => a.status === "excused" || a.status === "sick").length,
+        unexcused: attendance.filter((a: any) => a.status === "absent").length,
         total: attendance.length,
       }
     : null;
@@ -161,7 +161,7 @@ export function GuardianPortal() {
                   : "border-outline-variant/40 bg-surface hover:bg-surface-container-low"
               )}
             >
-              <Avatar name={s.full_name} src={s.avatar_url} size="sm" />
+              <Avatar name={s.full_name} src={s.profile_image_url} size="sm" />
               <div className="text-left">
                 <p className="text-sm font-medium text-on-surface">{s.full_name}</p>
                 <p className="text-xs text-on-surface-variant">{s.student_code}</p>
@@ -174,7 +174,7 @@ export function GuardianPortal() {
       {/* Student info card */}
       {currentStudent && (
         <div className="flex items-center gap-4 p-4 bg-surface rounded-xl border border-outline-variant/40">
-          <Avatar name={currentStudent.full_name} src={currentStudent.avatar_url} size="lg" />
+          <Avatar name={currentStudent.full_name} src={currentStudent.profile_image_url} size="lg" />
           <div className="flex-1 min-w-0">
             <h2 className="text-lg font-bold text-on-surface">{currentStudent.full_name}</h2>
             <p className="text-sm text-on-surface-variant">
@@ -264,7 +264,7 @@ export function GuardianPortal() {
                   {(healthRecords[0] as any).height_cm}cm / {(healthRecords[0] as any).weight_kg}kg
                 </p>
                 <p className="text-xs text-on-surface-variant mt-1">
-                  Khám: {formatDate((healthRecords[0] as any).check_date)}
+                  Khám: {formatDate((healthRecords[0] as any).record_date)}
                 </p>
               </>
             ) : (
@@ -305,15 +305,19 @@ export function GuardianPortal() {
                   variant={
                     a.status === "present"
                       ? "success"
-                      : a.status === "absent_excused"
+                      : a.status === "late" || a.status === "excused" || a.status === "sick"
                       ? "warning"
                       : "error"
                   }
                 >
                   {a.status === "present"
                     ? "Có mặt"
-                    : a.status === "absent_excused"
+                    : a.status === "late"
+                    ? "Đi muộn"
+                    : a.status === "excused"
                     ? "Vắng CP"
+                    : a.status === "sick"
+                    ? "Nghỉ ốm"
                     : "Vắng KP"}
                 </Badge>
                 {a.note && (
@@ -415,9 +419,15 @@ export function GuardianPortal() {
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-on-surface">
-                    {formatDate(h.check_date)}
+                    {formatDate(h.record_date)}
                   </span>
-                  <Badge variant={h.health_status === "normal" ? "success" : "warning"}>
+                  <Badge
+                    variant={
+                      h.health_status === "normal" || h.health_status === "Bình thường"
+                        ? "success"
+                        : "warning"
+                    }
+                  >
                     {h.health_status === "normal" ? "Bình thường" : h.health_status}
                   </Badge>
                 </div>

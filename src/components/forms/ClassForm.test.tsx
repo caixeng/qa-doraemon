@@ -26,7 +26,7 @@ vi.mock('../../stores/appStore', () => ({
 
 vi.mock('../ui', async () => {
   const React = await import('react');
-  const Input = React.forwardRef(({ label, error, ...props }: any, ref: any) => (
+  const Input = React.forwardRef(({ label, error, leftIcon: _leftIcon, rightIcon: _rightIcon, ...props }: any, ref: any) => (
     <div>
       <label>{label}</label>
       <input ref={ref} {...props} />
@@ -55,7 +55,7 @@ vi.mock('../ui', async () => {
   ));
   Textarea.displayName = 'Textarea';
 
-  const Button = ({ children, ...props }: any) => <button {...props}>{children}</button>;
+  const Button = ({ children, loading: _loading, ...props }: any) => <button {...props}>{children}</button>;
   const Switch = ({ checked, onChange, label }: any) => (
     <label>
       <input type="checkbox" checked={checked} onChange={onChange} />

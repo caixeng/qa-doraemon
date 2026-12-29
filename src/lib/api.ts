@@ -65,7 +65,21 @@ async function handleResponse<T>(
 // ─────────────────────────────────────────────
 
 /**
+ * Strip PostgREST `.or()` grammar control characters so user input cannot
+ * inject arbitrary filter clauses, while preserving Vietnamese text, `@`, and `.`.
+ */
+export function sanitizePostgrestSearch(input: string): string {
+  return input
+    .replace(/[,()"\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
  * Apply `FilterOptions` to a Supabase query builder.
+ *
+ * Supports exact matches, `null` (`IS NULL`), array `IN` filters, and legacy
+ * PostgREST `in.(a,b,c)` filter strings.
  *
  * @param query   - The Supabase `PostgrestFilterBuilder`.
  * @param options - Filter options from the calling code.
@@ -74,14 +88,27 @@ async function handleResponse<T>(
 // Supabase query builders are heavily overloaded; a precise generic
 // constraint adds no safety here and breaks inference on chained methods.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applyFilters(query: any, options?: FilterOptions, table?: string) {
+export function applyFilters(query: any, options?: FilterOptions, table?: string) {
   if (!options) return query;
 
-  // Exact-match filters
+  // Exact-match and IN filters
   if (options.filters) {
     for (const [column, value] of Object.entries(options.filters)) {
       if (value === null) {
         query = query.is(column, null);
+      } else if (Array.isArray(value)) {
+        query = query.in(column, value);
+      } else if (
+        typeof value === 'string' &&
+        value.startsWith('in.(') &&
+        value.endsWith(')')
+      ) {
+        const items = value
+          .slice(4, -1)
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean);
+        query = query.in(column, items);
       } else {
         query = query.eq(column, value);
       }
@@ -96,7 +123,7 @@ function applyFilters(query: any, options?: FilterOptions, table?: string) {
 
   // Free-text search (uses table-aware column mappings)
   if (options.search) {
-    const searchVal = options.search.trim();
+    const searchVal = sanitizePostgrestSearch(options.search);
     if (searchVal) {
       const searchColumns: Record<string, string> = {
         students: `full_name.ilike.%${searchVal}%,student_code.ilike.%${searchVal}%`,

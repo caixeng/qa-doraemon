@@ -9,6 +9,7 @@ import {
   LucideIcon
 } from "lucide-react";
 import { useAuthStore } from "../stores/authStore";
+import { signOut } from "../lib/supabase";
 import { mainNavItems, bottomNavItems, type UserRole, type NavItem } from "../config/navigation";
 import { useTheme, PRIMARY_COLORS } from "../context/ThemeContext";
 import { Avatar } from "./ui/Avatar";
@@ -45,11 +46,17 @@ export function MobileMoreSheet({ isOpen, onClose }: MobileMoreSheetProps) {
     slidePanel?.closeAllPanels();
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     onClose();
     slidePanel?.closeAllPanels();
-    logout();
-    navigate('/login');
+    try {
+      await signOut();
+    } catch (err) {
+      console.warn('[MobileMoreSheet] Failed to sign out from Supabase:', err);
+    } finally {
+      logout();
+      navigate('/login', { replace: true });
+    }
   };
 
   // Lọc items theo vai trò

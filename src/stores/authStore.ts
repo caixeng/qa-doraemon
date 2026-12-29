@@ -33,7 +33,7 @@ interface AuthState {
   setError: (error: string | null) => void;
   logout: () => void;
   /** Check if user has a specific role */
-  hasRole: (role: 'admin' | 'teacher' | 'staff') => boolean;
+  hasRole: (role: 'admin' | 'teacher' | 'staff' | 'parent') => boolean;
   /** Check if user is admin */
   isAdmin: () => boolean;
 }

@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { ShieldAlert } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { supabase } from '../lib/supabase';
 import { ForcePasswordChange } from './ForcePasswordChange';
@@ -21,41 +22,46 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   const location = useLocation();
 
   useEffect(() => {
-    // Check current session on mount
+    let cancelled = false;
+
+    // Always re-verify active session & latest profile from server on mount
+    // so deactivated accounts, role changes, or must_change_password cannot be
+    // bypassed via stale localStorage state.
     const checkSession = async () => {
       try {
-
         const {
           data: { session },
         } = await supabase.auth.getSession();
 
-        if (session?.user) {
-          // Fetch profile if we don't have user data
-          const currentUser = useAuthStore.getState().user;
-          if (!currentUser) {
-            const { data: profile } = (await supabase
-              .from('users')
-              .select('*')
-              .eq('id', session.user.id)
-              .single()) as { data: any; error: any };
+        if (cancelled) return;
 
-            if (profile && profile.is_active) {
-              setUser({
-                id: profile.id,
-                email: profile.email,
-                full_name: profile.full_name,
-                role: profile.role,
-                phone: profile.phone,
-                avatar_url: profile.avatar_url,
-                job_title: profile.job_title,
-                is_active: profile.is_active,
-                school_id: profile.school_id,
-                must_change_password: profile.must_change_password ?? false,
-              });
-              setAccessToken(session.access_token);
-            } else {
-              // Profile not found or inactive
-              await supabase.auth.signOut();
+        if (session?.user) {
+          const { data: profile } = (await supabase
+            .from('users')
+            .select('*')
+            .eq('id', session.user.id)
+            .single()) as { data: any; error: any };
+
+          if (cancelled) return;
+
+          if (profile && profile.is_active) {
+            setUser({
+              id: profile.id,
+              email: profile.email,
+              full_name: profile.full_name,
+              role: profile.role,
+              phone: profile.phone,
+              avatar_url: profile.avatar_url,
+              job_title: profile.job_title,
+              is_active: profile.is_active,
+              school_id: profile.school_id,
+              must_change_password: profile.must_change_password ?? false,
+            });
+            setAccessToken(session.access_token);
+          } else {
+            // Profile not found or inactive
+            await supabase.auth.signOut();
+            if (!cancelled) {
               setUser(null);
               setAccessToken(null);
             }
@@ -65,10 +71,14 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
           setAccessToken(null);
         }
       } catch {
-        setUser(null);
-        setAccessToken(null);
+        if (!cancelled) {
+          setUser(null);
+          setAccessToken(null);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
@@ -78,6 +88,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (cancelled) return;
 
       if (event === 'SIGNED_OUT' || !session) {
         setUser(null);
@@ -92,6 +103,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     });
 
     return () => {
+      cancelled = true;
       subscription.unsubscribe();
     };
   }, [setUser, setAccessToken, setLoading]);
@@ -127,7 +139,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
         <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="text-center p-8 max-w-md">
             <div className="w-16 h-16 bg-error-container rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-2xl">🚫</span>
+              <ShieldAlert className="w-8 h-8 text-error" aria-hidden="true" />
             </div>
             <h2 className="text-xl font-bold text-on-surface mb-2">
               Không có quyền truy cập

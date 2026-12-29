@@ -7,8 +7,16 @@ import { MobileMoreSheet } from './MobileMoreSheet';
 import { MobileQuickActionModal } from './mobile/MobileQuickActionModal';
 import { useUIStore } from '../stores/uiStore';
 import { useAuthStore } from '../stores/authStore';
+import { signOut } from '../lib/supabase';
 import { SlidePanelContainer } from './ui';
 import { cn } from '../lib/utils';
+
+const ROLE_LABELS: Record<string, string> = {
+  admin: 'Quản trị viên',
+  teacher: 'Giáo viên',
+  staff: 'Nhân viên',
+  parent: 'Phụ huynh',
+};
 
 /**
  * Main application layout with responsive shell:
@@ -24,7 +32,19 @@ export function AppLayout() {
     setMobileQuickActionOpen,
     toggleSidebar 
   } = useUIStore();
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+    } catch (err) {
+      console.warn('[AppLayout] Failed to sign out from Supabase:', err);
+    } finally {
+      logout();
+    }
+  };
+
+  const roleLabel = user ? ROLE_LABELS[user.role] || 'Nhân viên' : '';
 
   return (
     <div className="flex bg-background h-full w-full font-inter text-on-surface overflow-hidden">
@@ -36,7 +56,7 @@ export function AppLayout() {
           user
             ? {
                 name: user.full_name,
-                role: user.role === 'admin' ? 'Quản trị viên' : user.role === 'teacher' ? 'Giáo viên' : 'Nhân viên',
+                role: roleLabel,
                 avatar: user.avatar_url,
               }
             : undefined
@@ -55,12 +75,12 @@ export function AppLayout() {
             user
               ? {
                   name: user.full_name,
-                  role: user.role === 'admin' ? 'Quản trị viên' : user.role === 'teacher' ? 'Giáo viên' : 'Nhân viên',
+                  role: roleLabel,
                   avatar: user.avatar_url || undefined,
                 }
               : undefined
           }
-          onLogout={useAuthStore.getState().logout}
+          onLogout={handleLogout}
         />
       </div>
 
