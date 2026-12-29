@@ -177,7 +177,7 @@ export const NotificationDetailPanel: React.FC<NotificationDetailPanelProps> = (
     <div className="flex flex-col h-full bg-surface-container-low select-none">
       
       {/* ═══ DETAIL HEADER ═══ */}
-      <div className="px-6 py-5 bg-white border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
+      <div className="px-6 py-5 bg-surface border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
           <div className={cn(
             "w-12 h-12 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center border",
@@ -236,7 +236,7 @@ export const NotificationDetailPanel: React.FC<NotificationDetailPanelProps> = (
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         
         {/* Metadata Badges */}
-        <div className="bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs flex flex-wrap gap-4">
+        <div className="bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs flex flex-wrap gap-4">
           <div className="flex flex-col gap-1 pr-4 border-r border-outline-variant/20 min-w-[120px]">
             <span className="text-[12px] font-extrabold text-on-surface-variant uppercase tracking-wider">Phân loại</span>
             <div className="pt-0.5">{getTypeBadge(notification.type)}</div>
@@ -260,7 +260,7 @@ export const NotificationDetailPanel: React.FC<NotificationDetailPanelProps> = (
         </div>
 
         {/* Notification content body */}
-        <div className="bg-white p-6 rounded-2xl border border-outline-variant/40 shadow-xs space-y-4">
+        <div className="bg-surface p-6 rounded-2xl border border-outline-variant/40 shadow-xs space-y-4">
           <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider border-b border-outline-variant/20 pb-2 flex items-center gap-1.5">
             <Mail className="w-4.5 h-4.5" /> Nội dung thông báo
           </h3>

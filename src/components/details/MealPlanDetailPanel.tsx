@@ -149,7 +149,7 @@ export const MealPlanDetailPanel: React.FC<MealPlanDetailPanelProps> = ({
     <div className="flex flex-col h-full bg-surface-container-low select-none">
       
       {/* ═══ DETAIL HEADER ═══ */}
-      <div className="px-6 py-5 bg-white border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
+      <div className="px-6 py-5 bg-surface border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-primary/10 rounded-2xl overflow-hidden border border-primary/20 shrink-0 flex items-center justify-center">
             {getMealTypeIcon(mealPlan.meal_type)}
@@ -193,7 +193,7 @@ export const MealPlanDetailPanel: React.FC<MealPlanDetailPanelProps> = ({
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         
         {/* Main Info */}
-        <div className="bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs space-y-5">
+        <div className="bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs space-y-5">
           <div>
             <h4 className="text-[12px] font-extrabold text-on-surface-variant uppercase tracking-wider mb-2">Ngày áp dụng thực đơn</h4>
             <div className="flex items-center gap-2 text-on-surface font-semibold text-sm">
@@ -222,7 +222,7 @@ export const MealPlanDetailPanel: React.FC<MealPlanDetailPanelProps> = ({
         </div>
 
         {/* Menu Items list */}
-        <div className="bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs space-y-3">
+        <div className="bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs space-y-3">
           <h4 className="text-[12px] font-extrabold text-primary uppercase tracking-wider border-b border-outline-variant/20 pb-2 flex items-center gap-1.5">
             <UtensilsCrossed className="w-4 h-4" /> Danh sách món ăn chi tiết
           </h4>

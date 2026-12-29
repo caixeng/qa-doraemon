@@ -85,7 +85,7 @@ export function AppLayout() {
       />
 
       {/* Desktop Topbar (screens >= md) */}
-      <div className="hidden md:block">
+      <div className="hidden md:block print:hidden">
         <Topbar
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={toggleSidebar}

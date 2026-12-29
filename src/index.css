@@ -327,25 +327,21 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* Panel enter/exit — GPU-accelerated */
+/* Panel enter/exit */
 .slide-panel-enter {
   animation: slidePanelIn 280ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
-  will-change: transform, opacity;
 }
 
 .slide-panel-exit {
   animation: slidePanelOut 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
-  will-change: transform, opacity;
 }
 
 .slide-panel-backdrop-enter {
   animation: slidePanelBackdropIn 200ms ease-out forwards;
-  will-change: opacity;
 }
 
 .slide-panel-backdrop-exit {
   animation: slidePanelBackdropOut 180ms ease-in forwards;
-  will-change: opacity;
 }
 
 /* Panel shadow — prominent floating effect */
@@ -582,104 +578,98 @@ body.slide-panel-open {
   }
 }
 
-/* ── Dark Mode UI/UX Pro Max Optimization ─────────────────── */
+/* ── Dark Mode Native Form Controls ───────────────────────── */
 .dark {
-  /* Ghi đè bắt buộc cho tất cả các phần tử nền trắng cứng trong Dark Mode */
-  .bg-white,
-  div.bg-white,
-  section.bg-white,
-  article.bg-white {
-    background-color: var(--color-surface) !important;
-  }
-
-  .bg-white\/50 {
-    background-color: rgba(30, 41, 59, 0.5) !important; /* bg-surface với 50% opacity */
-  }
-
-  .bg-white\/70 {
-    background-color: rgba(30, 41, 59, 0.7) !important;
-  }
-
-  /* Ghi đè các nền bảng màu xám/sáng cứng */
-  .bg-slate-50,
-  .bg-slate-100,
-  .bg-slate-200,
-  tr.bg-slate-50,
-  tr.bg-slate-100 {
-    background-color: var(--color-surface-container-low) !important;
-  }
-
-  tr.hover\:bg-slate-50\/20:hover,
-  tr:hover {
-    background-color: rgba(51, 65, 85, 0.3) !important; /* hover light trong dark mode */
-  }
-
-  /* Fix các native picker icon trong Chrome/Edge */
+  /* Native calendar picker indicator in Chromium/WebKit */
   input[type="date"]::-webkit-calendar-picker-indicator,
   input[type="month"]::-webkit-calendar-picker-indicator {
-    filter: invert(1) !important;
-    opacity: 0.7;
-  }
-
-  /* Định dạng lại select và option */
-  select.bg-white,
-  input.bg-white,
-  button.bg-white {
-    background-color: var(--color-surface-container) !important;
-    color: var(--color-on-surface) !important;
+    filter: invert(1);
+    opacity: 0.75;
   }
 
   option {
-    background-color: var(--color-surface-container-low) !important;
-    color: var(--color-on-surface) !important;
+    background-color: var(--color-surface-container-low);
+    color: var(--color-on-surface);
   }
 }
 
-/* ── Print Media Optimization ─────────────────────── */
+/* ── Print Media Optimization (A4 Standard) ──────────────── */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
 @media print {
-  html, body, #root {
+  html,
+  body,
+  #root {
     height: auto !important;
+    min-height: 0 !important;
     width: 100% !important;
     overflow: visible !important;
     transform: none !important;
     background-color: #ffffff !important;
-    color: #000000 !important;
+    color: #0f172a !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
-  
-  /* Ẩn sidebar, topbar, mobile nav và slidepanel */
-  aside, 
-  header, 
-  .print\:hidden,
-  nav,
-  footer,
-  .mobile-bottom-nav,
-  .slide-panel-container {
+
+  /* Portal Print Mode: isolate active PrintPortal document (e.g., Tuition Receipt) */
+  body[data-has-print-portal="true"] > #root,
+  body[data-has-print-portal="true"] > [data-overlay-modal="true"] {
     display: none !important;
   }
-  
-  /* Reset main layout */
-  main {
-    margin-left: 0 !important;
-    padding: 0 !important;
-    min-height: auto !important;
+
+  body[data-has-print-portal="true"] > [data-print-portal="true"] {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
   }
-  
-  /* Mở rộng container */
-  .mx-auto.max-w-7xl,
-  main .mx-auto {
+
+  /* Direct Page Print Mode (e.g., Nutrition, WeeklyPlans) */
+  body:not([data-has-print-portal="true"]) aside,
+  body:not([data-has-print-portal="true"]) header,
+  body:not([data-has-print-portal="true"]) nav,
+  body:not([data-has-print-portal="true"]) footer,
+  body:not([data-has-print-portal="true"]) .non-printable,
+  body:not([data-has-print-portal="true"]) .print\:hidden,
+  body:not([data-has-print-portal="true"]) .mobile-bottom-nav,
+  body:not([data-has-print-portal="true"]) [data-overlay-modal="true"] {
+    display: none !important;
+  }
+
+  body:not([data-has-print-portal="true"]) #root > div,
+  body:not([data-has-print-portal="true"]) main,
+  body:not([data-has-print-portal="true"]) main > div {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
   }
-  
-  /* Định dạng bảng in ấn */
+
+  /* Crisp table printing */
   table {
-    border-color: #000000 !important;
+    border-color: #0f172a !important;
   }
-  
-  th, td {
-    border-color: #000000 !important;
-    color: #000000 !important;
+
+  th,
+  td {
+    border-color: #0f172a !important;
+    color: #0f172a !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

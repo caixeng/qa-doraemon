@@ -194,7 +194,7 @@ export const EvaluationForm: React.FC<EvaluationFormProps> = ({
             </div>
             <textarea
               placeholder={`Ghi chú nhận xét chi tiết lĩnh vực ${label.toLowerCase()}...`}
-              className="w-full bg-surface-container-low hover:bg-surface-container-low/80 focus:bg-white text-on-surface placeholder-on-surface-variant mt-2.5 p-2 rounded-xl border border-outline-variant/30 focus:border-primary focus:outline-none transition-all text-xs resize-none"
+              className="w-full bg-surface-container-low hover:bg-surface-container-low/80 focus:bg-surface text-on-surface placeholder-on-surface-variant mt-2.5 p-2 rounded-xl border border-outline-variant/30 focus:border-primary focus:outline-none transition-colors text-xs resize-none"
               rows={2}
               {...register(noteFieldName)}
             />

@@ -603,7 +603,7 @@ export const SlidePanelContainer: React.FC<SlidePanelContainerProps> = ({ isSide
   const isAllExiting = panels.length > 0 && closingPanels.size === panels.length;
 
   return (
-    <div className="fixed inset-0 z-[45] overflow-hidden">
+    <div className="fixed inset-0 z-[45] overflow-hidden print:hidden">
       {/* Full-screen backdrop */}
       <motion.div
         initial={{ opacity: 0 }}

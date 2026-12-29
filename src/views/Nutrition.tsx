@@ -50,6 +50,16 @@ export function Nutrition({ classId }: { classId?: string }) {
   // 1. Fetch classes for creation form & filter
   const { classesList } = useClassesList();
 
+  // 1b. Fetch school metadata for official print header & footer
+  const { data: schoolInfo } = useQuery({
+    queryKey: ['school-public-info'],
+    queryFn: async () => {
+      const res = await api.getAll<any>('schools', { page: 1, pageSize: 1 });
+      return res.data?.data?.[0] || null;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   // Helper: Get Monday of the week for currentDate
   const getMonday = (d: Date) => {
     const day = d.getDay();
@@ -480,12 +490,20 @@ export function Nutrition({ classId }: { classId?: string }) {
       </div>
 
       {/* Print-only Header */}
-      <div className="hidden print:block text-center py-6 border-b border-double border-slate-300">
-        <h1 className="text-2xl font-bold uppercase tracking-wide text-slate-800">THỰC ĐƠN DINH DƯỠNG TUẦN</h1>
-        <p className="text-sm font-semibold text-slate-600 mt-1">
+      <div className="hidden print:block text-center py-4 border-b-2 border-slate-900">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+          {schoolInfo?.name || 'TRƯỜNG MẦM NON DORAEMON'}
+        </p>
+        {schoolInfo?.address && (
+          <p className="text-[11px] text-slate-600 mt-0.5">{schoolInfo.address}</p>
+        )}
+        <h1 className="text-xl font-bold uppercase tracking-wide text-slate-900 mt-2">
+          THỰC ĐƠN DINH DƯỠNG TUẦN
+        </h1>
+        <p className="text-sm font-semibold text-slate-700 mt-1 tabular-nums">
           Từ ngày: {weekDates[0].toLocaleDateString('vi-VN')} đến ngày {weekDates[5].toLocaleDateString('vi-VN')}
         </p>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-600 mt-0.5">
           {selectedClassId === "all" ? "Áp dụng: Toàn trường" : `Áp dụng riêng cho lớp: ${classesList.find(c => c.id === selectedClassId)?.name}`}
         </p>
       </div>
@@ -611,8 +629,8 @@ export function Nutrition({ classId }: { classId?: string }) {
             })()}
           </div>
 
-          {/* Desktop Table View (hidden md:block) */}
-          <div className="hidden md:block overflow-x-auto max-h-[650px] overflow-y-auto relative bg-surface border border-outline-variant/40 rounded-[32px] print:border-slate-300 print:rounded-none shadow-xs">
+          {/* Desktop Table View (hidden md:block, always visible when printing) */}
+          <div className="hidden md:block print:block overflow-x-auto max-h-[650px] overflow-y-auto print:max-h-none print:overflow-visible relative bg-surface border border-outline-variant/40 rounded-[32px] print:border-slate-300 print:rounded-none shadow-xs print:shadow-none">
             <table className="w-full text-left text-sm border-collapse min-w-[800px]">
               <thead>
                 <tr className="bg-[#33a2f2] dark:bg-slate-800 border-b border-sky-400 dark:border-slate-700 print:bg-[#33a2f2]">
@@ -763,9 +781,10 @@ export function Nutrition({ classId }: { classId?: string }) {
       )}
 
       {/* Footer notes on printed menu */}
-      <div className="hidden print:flex justify-between items-center text-[12px] text-slate-500 mt-8 border-t border-slate-200 pt-4 font-inter">
-        <div className="text-left font-bold text-slate-700">
-          TRƯỜNG MẦM NON DORAEMON
+      <div className="hidden print:flex justify-between items-center text-[12px] text-slate-600 mt-8 border-t border-slate-300 pt-4 font-inter">
+        <div className="text-left font-bold text-slate-800">
+          {(schoolInfo?.name || 'TRƯỜNG MẦM NON DORAEMON').toUpperCase()}
+          {schoolInfo?.phone ? ` • ĐT: ${schoolInfo.phone}` : ''}
         </div>
         <div>
           Phụ huynh vui lòng theo dõi chế độ dinh dưỡng hàng ngày của trẻ trên ứng dụng.

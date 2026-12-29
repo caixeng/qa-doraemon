@@ -169,6 +169,7 @@ function SidebarContent({
                 alt="Logo Trường Mầm Non Doraemon"
                 width={40}
                 height={40}
+                decoding="async"
                 onError={() => setLogoError(true)}
                 className="w-full h-full object-cover"
               />

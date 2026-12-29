@@ -40,7 +40,7 @@ export function Card({
       }
       className={cn(
         "rounded-2xl bg-surface border border-outline-variant/60",
-        "transition-all duration-200",
+        "transition-[transform,box-shadow,border-color] duration-200",
         paddingStyles[padding],
         hoverable &&
           "hover:shadow-md hover:border-outline-variant hover:-translate-y-0.5",

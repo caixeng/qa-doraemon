@@ -253,11 +253,19 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
     <div className="flex flex-col h-full bg-surface-container-low select-none">
       
       {/* ═══ DETAIL HEADER ═══ */}
-      <div className="px-6 py-5 bg-white border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
+      <div className="px-6 py-5 bg-surface border-b border-outline-variant/30 flex items-center justify-between shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 bg-primary/10 rounded-full overflow-hidden border-2 border-primary/20 p-0.5 shrink-0 shadow-inner">
             {student.profile_image_url ? (
-              <img src={student.profile_image_url} alt={student.full_name} className="w-full h-full rounded-full object-cover" />
+              <img
+                src={student.profile_image_url}
+                alt={student.full_name}
+                width={64}
+                height={64}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full rounded-full object-cover"
+              />
             ) : (
               <div className="w-full h-full rounded-full bg-primary/20 flex items-center justify-center text-[20px] font-black text-primary">
                 {student.full_name.substring(0, 1)}
@@ -393,7 +401,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
         
         {/* ── PROFILE TAB ── */}
         {activeTab === 'profile' && (
-          <div className="space-y-6 animate-fade-in bg-white dark:bg-surface-container-low p-5 rounded-2xl border border-outline-variant/40 dark:border-outline-variant/20 shadow-xs">
+          <div className="space-y-6 animate-fade-in bg-surface p-5 rounded-2xl border border-outline-variant/40 dark:border-outline-variant/20 shadow-xs">
             <div>
               <h4 className="text-[13px] font-extrabold text-primary uppercase tracking-wider border-b border-outline-variant/20 pb-2 mb-3">Thông tin trẻ</h4>
               <div className="grid grid-cols-2 gap-y-4 gap-x-6 text-[13.5px]">
@@ -431,7 +439,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                         value={student.priority_status || ''}
                         disabled={isUpdatingStatus}
                         onChange={(e) => handlePriorityChange(e.target.value)}
-                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-semibold border cursor-pointer bg-white text-on-surface border-outline-variant/60 hover:bg-surface-container outline-none transition-all shadow-2xs w-full max-w-[320px]"
+                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-semibold border cursor-pointer bg-surface text-on-surface border-outline-variant/60 hover:bg-surface-container outline-none transition-colors shadow-2xs w-full max-w-[320px]"
                       >
                         <option value="">Không ưu tiên</option>
                         <option value="Con GVNV">Ưu tiên 1 (Con GVNV)</option>
@@ -450,7 +458,7 @@ export const StudentDetailPanel: React.FC<StudentDetailPanelProps> = ({
                         onBlur={handlePriorityNoteBlur}
                         placeholder="Ghi chú trường hợp cụ thể (nếu có)..."
                         rows={2}
-                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-medium border bg-white text-on-surface border-outline-variant/60 hover:border-outline outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-2xs w-full resize-y"
+                        className="px-2.5 py-1.5 rounded-xl text-[13px] font-medium border bg-surface text-on-surface border-outline-variant/60 hover:border-outline outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors shadow-2xs w-full resize-y"
                       />
                     </div>
                   </>

@@ -43,7 +43,7 @@ export const ClassAttendanceStats: React.FC<ClassAttendanceStatsProps> = ({ clas
   const absentRate = Math.round(((aCount + eCount + sCount) / totalStatsCount) * 100);
 
   return (
-    <div className="space-y-6 animate-fade-in bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
+    <div className="space-y-6 animate-fade-in bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
       <div className="border-b border-outline-variant/10 pb-3">
         <h4 className="text-sm font-bold text-on-surface">
           Báo cáo chuyên cần tháng {new Date().getMonth() + 1}/{new Date().getFullYear()}

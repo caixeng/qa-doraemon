@@ -250,7 +250,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
       <form onSubmit={handleSubmit(onSubmit)} className="flex-1 overflow-y-auto pr-1 space-y-6">
         
         {/* ── PHẦN 1: THÔNG TIN CỦA TRẺ ── */}
-        <div className="bg-white border border-outline-variant/30 rounded-2xl p-5 space-y-5">
+        <div className="bg-surface border border-outline-variant/30 rounded-2xl p-5 space-y-5">
           <h4 className="text-sm font-extrabold text-primary uppercase tracking-wider border-b border-outline-variant/20 pb-2 mb-3">
             1. Thông tin của trẻ
           </h4>
@@ -440,7 +440,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({
         </div>
 
         {/* ── PHẦN 2: THÔNG TIN PHỤ HUYNH / NGƯỜI GIÁM HỘ ── */}
-        <div className="bg-white border border-outline-variant/30 rounded-2xl p-5 space-y-5">
+        <div className="bg-surface border border-outline-variant/30 rounded-2xl p-5 space-y-5">
           <div className="flex justify-between items-center border-b border-outline-variant/20 pb-2 mb-3">
             <h4 className="text-sm font-extrabold text-primary uppercase tracking-wider">
               2. Thông tin phụ huynh / Người giám hộ

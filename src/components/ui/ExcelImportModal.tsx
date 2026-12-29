@@ -206,7 +206,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
           </div>
 
           {/* Dữ liệu Preview */}
-          <div className="flex-1 overflow-auto border border-outline-variant/20 rounded-xl bg-white max-h-[350px]">
+          <div className="flex-1 overflow-auto border border-outline-variant/20 rounded-xl bg-surface max-h-[350px]">
             <table className="w-full border-collapse text-[13px] text-left">
               <thead className="bg-surface-container sticky top-0 border-b border-outline-variant/30">
                 <tr>
@@ -266,7 +266,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
           onDragOver={handleDragOver}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className="flex flex-col items-center justify-center border-2 border-dashed border-outline-variant/50 hover:border-primary/70 rounded-3xl p-10 bg-surface-container-low/20 hover:bg-surface-container-low/40 transition-all cursor-pointer select-none space-y-3"
+          className="flex flex-col items-center justify-center border-2 border-dashed border-outline-variant/50 hover:border-primary/70 rounded-3xl p-10 bg-surface-container-low/20 hover:bg-surface-container-low/40 transition-colors cursor-pointer select-none space-y-3"
         >
           <input
             type="file"

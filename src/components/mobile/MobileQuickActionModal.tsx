@@ -160,7 +160,7 @@ export const MobileQuickActionModal: React.FC<MobileQuickActionModalProps> = ({
               key={index}
               type="button"
               onClick={act.action}
-              className={`flex items-center gap-3.5 p-3.5 rounded-2xl border ${act.bgColor} active:scale-98 transition-all text-left shadow-xs cursor-pointer hover:shadow-md`}
+              className={`flex items-center gap-3.5 p-3.5 rounded-2xl border ${act.bgColor} active:scale-98 transition-[transform,box-shadow,background-color] text-left shadow-xs cursor-pointer hover:shadow-md`}
             >
               <div
                 className={`w-11 h-11 rounded-2xl bg-gradient-to-tr ${act.color} flex items-center justify-center text-white shadow-md shrink-0`}

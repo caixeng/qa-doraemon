@@ -60,7 +60,7 @@ export const ClassScheduleTab: React.FC<ClassScheduleTabProps> = ({
   const scheduleItems = DAILY_SCHEDULES[gradeLevel] || DAILY_SCHEDULES.mam;
 
   return (
-    <div className="space-y-5 animate-fade-in bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
+    <div className="space-y-5 animate-fade-in bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-outline-variant/10 pb-3">
         <div>
           <h4 className="text-sm font-bold text-on-surface">Khung thời gian sinh hoạt hàng ngày</h4>
@@ -78,7 +78,7 @@ export const ClassScheduleTab: React.FC<ClassScheduleTabProps> = ({
           <div key={i} className="relative">
             <span
               className={cn(
-                'absolute -left-[31px] top-1 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center shadow-sm',
+                'absolute -left-[31px] top-1 w-4 h-4 rounded-full border-2 border-surface flex items-center justify-center shadow-sm',
                 item.type === 'study' && 'bg-primary',
                 item.type === 'eat' && 'bg-green-600',
                 item.type === 'sleep' && 'bg-indigo-600',

@@ -262,7 +262,7 @@ export const ClassStudentsTab: React.FC<ClassStudentsTabProps> = ({
   };
 
   return (
-    <div className="space-y-4 animate-fade-in bg-white p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
+    <div className="space-y-4 animate-fade-in bg-surface p-5 rounded-2xl border border-outline-variant/40 shadow-xs">
       <div className="flex items-center justify-between gap-4">
         <h4 className="text-[13px] font-extrabold text-primary uppercase tracking-wider">
           Danh sách học sinh hoạt động
@@ -312,7 +312,7 @@ export const ClassStudentsTab: React.FC<ClassStudentsTabProps> = ({
           </p>
         </div>
       ) : (
-        <div className="border border-outline-variant/30 rounded-2xl overflow-hidden bg-white">
+        <div className="border border-outline-variant/30 rounded-2xl overflow-hidden bg-surface">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="bg-surface-container-low border-b border-outline-variant/30 select-none text-[12px] text-on-surface-variant uppercase tracking-wider font-extrabold">
